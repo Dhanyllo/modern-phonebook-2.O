@@ -1,16 +1,19 @@
 const express = require("express");
 const {
   forgotPassword,
-  verifyResetOtp,
-  setNewPassword,
+  createPasswordResetSession,
+  completePasswordReset,
+  checkPasswordResetSession,
 } = require("../controllers/passwordResetControllers.js");
 
 const router = express.Router();
 
-router.post("/api/forgot-password", forgotPassword);
+router.post("/forgot-password", forgotPassword);
 
-router.post("/api/verify-reset-otp", verifyResetOtp);
+router.post("/password-reset/session", createPasswordResetSession);
 
-router.post("/api/set-new-password", setNewPassword);
+router.post("/reset-password", completePasswordReset);
+
+router.get("/password-reset/session", checkPasswordResetSession);
 
 module.exports = router;

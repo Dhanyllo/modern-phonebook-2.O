@@ -22,12 +22,22 @@ const profile_update = require("./routes/profile-update.js");
 const profile_fetch = require("./routes/profile-fetch.js");
 const auth_check = require("./routes/auth-check.js");
 const verifyJWT = require("./middleware/verifyJWT.js");
+const helmet = require("helmet");
 const corsOptions = require("./config/corsConfig.js");
 
 app.use(cookieParser());
 
+app.use(
+  helmet({
+    referrerPolicy: {
+      policy: "no-referrer",
+    },
+    crossOriginResourcePolicy: {
+      policy: "same-site",
+    },
+  }),
+);
 app.use(cors(corsOptions));
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -40,7 +50,7 @@ app.use("/", refresh_token);
 app.use("/", googleAuth);
 app.use("/auth", login);
 app.use("/api/auth", logout);
-app.use("/", forgot_password);
+app.use("/auth", forgot_password);
 
 // Applying verifyJWT for all routes after this point
 app.use(verifyJWT);

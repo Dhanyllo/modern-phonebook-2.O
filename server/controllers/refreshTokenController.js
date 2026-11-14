@@ -13,18 +13,27 @@ const refreshToken = async (req, res) => {
     }
 
     let decodedPayload;
+
     try {
-      decodedPayload = jwt.decode(refreshToken);
+      decodedPayload = jwt.verify(
+        refreshToken,
+        process.env.REFRESH_TOKEN_SECRET,
+      );
+
       if (!decodedPayload?.id) {
-        return res.status(403).json({ message: "Invalid token payload" });
+        return res.status(401).json({
+          message: "Invalid refresh token payload",
+        });
       }
     } catch (err) {
-      return res.status(403).json({ message: "Malformed refresh token" });
+      return res.status(401).json({
+        message: "Invalid or expired refresh token",
+      });
     }
 
     const [rows] = await db.query(
       `SELECT refresh_token, email FROM users WHERE id = ?`,
-      [decodedPayload.id]
+      [decodedPayload.id],
     );
 
     const user = rows[0];
@@ -56,7 +65,7 @@ const refreshToken = async (req, res) => {
       },
 
       process.env.JWT_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: "15m" },
     );
 
     // Store access token in HttpOnly cookie
