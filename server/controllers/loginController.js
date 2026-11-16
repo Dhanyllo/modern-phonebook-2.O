@@ -1,7 +1,7 @@
 const DatabaseConnection = require("../config/config.js");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-
+const crypto = require("crypto");
 db = DatabaseConnection();
 
 const login = async (req, res) => {
