@@ -78,7 +78,10 @@ const login = async (req, res) => {
       { expiresIn: "7d" },
     );
 
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
+    const hashedRefreshToken = crypto
+      .createHash("sha256")
+      .update(refreshToken)
+      .digest("hex");
 
     // Save refresh token
     await db.query("UPDATE users SET refresh_token = ? WHERE id = ?", [

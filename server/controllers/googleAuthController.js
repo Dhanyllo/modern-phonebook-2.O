@@ -1,4 +1,4 @@
-const bcrypt = require("bcrypt");
+const crypto = require("crypto");
 const DatabaseConnection = require("../config/config.js");
 const generateTokens = require("../utils/generateTokens.js");
 
@@ -9,7 +9,11 @@ const googleAuth = async (req, res) => {
     const { accessToken, refreshToken } = generateTokens(req.user);
 
     // Save hashed refresh token in DB
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
+    const hashedRefreshToken = crypto
+      .createHash("sha256")
+      .update(refreshToken)
+      .digest("hex");
+
     await db.query(`UPDATE users SET refresh_token = ? WHERE email = ?`, [
       hashedRefreshToken,
       req.user.email,

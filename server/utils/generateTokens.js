@@ -9,7 +9,7 @@ const generateTokens = (user) => {
       other_names: user.other_names,
     },
     process.env.JWT_SECRET,
-    { expiresIn: "15m" }
+    { expiresIn: "15m" },
   );
 
   const refreshToken = jwt.sign(
@@ -20,7 +20,7 @@ const generateTokens = (user) => {
       other_names: user.other_names,
     },
     process.env.JWT_REFRESH_SECRET,
-    { expiresIn: "7d" }
+    { expiresIn: "7d" },
   );
 
   return { accessToken, refreshToken };
