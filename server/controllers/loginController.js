@@ -40,19 +40,43 @@ const login = async (req, res) => {
       });
     }
 
-    // Check if verified
-    if (!user.is_verified) {
-      return res
-        .status(403)
-        .json({ success: false, message: "Email not verified" });
+    //  Compare password
+    // Check password FIRST
+    const isMatch = await bcrypt.compare(password, user.user_password);
+
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password.",
+      });
     }
 
-    //  Compare password
-    const isMatch = await bcrypt.compare(password, user.user_password);
-    if (!isMatch) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid credentials" });
+    // Check whether email is verified
+    if (!user.is_verified) {
+      const loginVerificationToken = jwt.sign(
+        {
+          purpose: "login_verification",
+          userId: user.id,
+        },
+        process.env.LOGIN_VERIFICATION_SECRET,
+        {
+          expiresIn: "30m",
+        },
+      );
+
+      res.cookie("login_verification", loginVerificationToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 30 * 60 * 1000,
+        path: "/",
+      });
+
+      return res.status(403).json({
+        success: false,
+        code: "EMAIL_NOT_VERIFIED",
+        message: "Please verify your email address before signing in.",
+      });
     }
 
     // Generate tokens

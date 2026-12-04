@@ -1,60 +1,176 @@
 const DatabaseConnection = require("../config/config.js");
 const transporter = require("../config/nodemailer.js");
+const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 
 const db = DatabaseConnection();
 
 const resendOtp = async (req, res) => {
+  const genericResponse = {
+    success: true,
+    message:
+      "If an eligible verification session exists, a new code will be sent.",
+  };
+
   try {
-    // User must already exist but NOT be verified
-    const userId = req.user?.id || req.body.userId;
-    const email = req.body.email;
+    const otpSessionToken = req.cookies?.otp_session;
 
-    if (!userId && !email) {
-      return res.status(400).json({ message: "User not identified" });
+    if (!otpSessionToken) {
+      return res.status(401).json({
+        success: false,
+        code: "OTP_SESSION_EXPIRED",
+        message:
+          "Your verification session has expired. Please request a new one.",
+      });
     }
 
+    if (!process.env.OTP_SECRET || !process.env.OTP_SESSION_SECRET) {
+      throw new Error("OTP secrets are not configured.");
+    }
+
+    // Verify the signed session token before querying MySQL.
+    let decodedSession;
+
+    try {
+      decodedSession = jwt.verify(
+        otpSessionToken,
+        process.env.OTP_SESSION_SECRET,
+      );
+
+      const allowedFlows = ["signup", "signup_recovery", "login_verification"];
+
+      if (
+        decodedSession.purpose !== "otp_verification" ||
+        !allowedFlows.includes(decodedSession.flow) ||
+        !decodedSession.userId
+      ) {
+        throw new Error("Invalid OTP verification session.");
+      }
+    } catch (error) {
+      console.error("error:", error);
+      if (error.name === "TokenExpiredError") {
+        res.clearCookie("otp_session", {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+        });
+
+        return res.status(401).json({
+          success: false,
+          code: "OTP_SESSION_EXPIRED",
+          message:
+            "Your verification session has expired. Please recover your verification session.",
+        });
+      }
+
+      return res.status(200).json(genericResponse);
+    }
+
+    const { userId } = decodedSession;
+
+    // Hash the complete signed token.
+    const hashedOtpSessionToken = crypto
+      .createHash("sha256")
+      .update(otpSessionToken)
+      .digest("hex");
+
+    // Find the user associated with the session.
     const [users] = await db.query(
-      `SELECT id, email, is_verified
-       FROM users
-       WHERE ${userId ? "id = ?" : "email = ?"}`,
-      [userId || email],
+      `SELECT
+        id,
+        email,
+        otp_session_expires_at > NOW() AS session_active
+      FROM users
+      WHERE id = ?
+        AND otp_session_token = ?
+        AND provider = 'local'
+        AND is_verified = FALSE
+     LIMIT 1`,
+      [userId, hashedOtpSessionToken],
     );
-
-    if (users.length === 0) {
-      return res.status(404).json({ message: "User not found" });
-    }
 
     const user = users[0];
 
-    if (user.is_verified) {
-      return res.status(400).json({ message: "Account is already verified" });
+    // Do not distinguish missing, invalidated, or inactive
+    // database sessions from unavailable accounts.
+    if (!user || !user.session_active) {
+      return res.status(200).json(genericResponse);
     }
 
-    // Generate new OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    // Generate a cryptographically secure six-digit OTP.
+    const otp = crypto.randomInt(100000, 1000000).toString();
 
-    await db.query(
+    // Hash the OTP using HMAC-SHA256.
+    const hashedOtp = crypto
+      .createHmac("sha256", process.env.OTP_SECRET)
+      .update(otp)
+      .digest("hex");
+
+    // Replace the OTP while preserving the original session expiry.
+    const [result] = await db.query(
       `UPDATE users
-       SET otp_code = ?, otp_expires_at = NOW() + INTERVAL 10 MINUTE
-       WHERE id = ?`,
-      [otp, user.id],
+       SET otp_code = ?,
+           otp_expires_at = NOW() + INTERVAL 10 MINUTE
+       WHERE id = ?
+         AND otp_session_token = ?
+         AND otp_session_expires_at > NOW()
+         AND provider = 'local'
+         AND is_verified = FALSE`,
+      [hashedOtp, user.id, hashedOtpSessionToken],
     );
 
-    // Send email
-    await transporter.sendMail({
-      from: {
-        name: "Modern Phonebook",
-        address: process.env.NODEMAILER_EMAIL_ADDRESS,
-      },
-      to: user.email,
-      subject: "Your New OTP Code",
-      text: `Your OTP is: ${otp}`,
-    });
+    if (result.affectedRows !== 1) {
+      return res.status(200).json(genericResponse);
+    }
 
-    res.json({ message: "OTP resent successfully" });
+    try {
+      const mailResult = await transporter.sendMail({
+        from: {
+          name: "Modern Phonebook",
+          address: process.env.NODEMAILER_EMAIL_ADDRESS,
+        },
+        to: user.email,
+        subject: "Your New OTP Code",
+        text: `Your new verification code is: ${otp}
+
+        This code expires in 10 minutes.
+
+        If you did not request this verification code, you can safely ignore this email.`,
+      });
+
+      const emailAccepted = (mailResult.accepted || []).some(
+        (address) => String(address).toLowerCase() === user.email.toLowerCase(),
+      );
+
+      if (!emailAccepted) {
+        throw new Error("OTP_EMAIL_NOT_ACCEPTED");
+      }
+    } catch (emailError) {
+      // Invalidate only the OTP generated by this request.
+      await db.query(
+        `UPDATE users
+         SET otp_code = NULL,
+             otp_expires_at = NULL
+         WHERE id = ?
+           AND otp_session_token = ?
+           AND otp_code = ?`,
+        [user.id, hashedOtpSessionToken, hashedOtp],
+      );
+
+      console.error("OTP resend email delivery failed:", emailError);
+      return res.status(200).json(genericResponse);
+    }
+
+    return res.status(200).json(genericResponse);
   } catch (err) {
     console.error("Error resending OTP:", err);
-    res.status(500).json({ message: "Server error" });
+
+    return res.status(500).json({
+      success: false,
+      message:
+        "We couldn't process your request right now. Please try again shortly.",
+    });
   }
 };
 
