@@ -16,7 +16,7 @@ const getAllContacts = async (req, res) => {
        FROM contact_profiles
        WHERE user_id = ?
        LIMIT ? OFFSET ?`,
-      [userId, limit, offset]
+      [userId, limit, offset],
     );
 
     // Count total contacts for this user
@@ -24,7 +24,7 @@ const getAllContacts = async (req, res) => {
       `SELECT COUNT(*) AS total
        FROM contact_profiles
        WHERE user_id = ?`,
-      [userId]
+      [userId],
     );
 
     const totalContacts = countResult[0].total;
@@ -46,7 +46,7 @@ const searchContacts = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const searchTerm = decodeURIComponent(
-      req.query.searchParams ? req.query.searchParams.toLowerCase() : ""
+      req.query.search ? req.query.search.toLowerCase() : "",
     );
 
     const likeTerm = `%${searchTerm}%`;

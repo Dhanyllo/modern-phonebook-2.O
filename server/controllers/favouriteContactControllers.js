@@ -17,7 +17,7 @@ const getAllFavouriteContacts = async (req, res) => {
        WHERE user_id = ? 
          AND favourite_status = TRUE
        LIMIT ? OFFSET ?`,
-      [userId, limit, offset]
+      [userId, limit, offset],
     );
 
     // Count favourites for this user
@@ -26,7 +26,7 @@ const getAllFavouriteContacts = async (req, res) => {
        FROM contact_profiles 
        WHERE user_id = ? 
          AND favourite_status = TRUE`,
-      [userId]
+      [userId],
     );
 
     const totalContacts = countResult[0].total;
@@ -48,7 +48,7 @@ const searchFavouriteContacts = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const searchTerm = decodeURIComponent(
-      req.query.searchParams ? req.query.searchParams.toLowerCase() : ""
+      req.query.search ? req.query.search.toLowerCase() : "",
     );
 
     const likeTerm = `%${searchTerm}%`;
@@ -133,7 +133,7 @@ const favouriteExistStatus = async (req, res) => {
           WHERE user_id = ?
             AND favourite_status = TRUE
         ) AS exists_status`,
-      [userId]
+      [userId],
     );
 
     res.status(200).json(results[0]);
@@ -150,7 +150,7 @@ const setFavourite = async (req, res) => {
 
     await db.query(
       "UPDATE contact_profiles SET favourite_status = ? WHERE id = ?",
-      [favourite_status, id]
+      [favourite_status, id],
     );
 
     res.json({ message: "Updated successful" });
