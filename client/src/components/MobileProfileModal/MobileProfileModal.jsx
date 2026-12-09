@@ -55,8 +55,6 @@ function MobileProfileModal() {
     staleTime: 1000 * 60 * 60, // 1 hour
   });
 
-  console.log(profile);
-
   return ReactDOM.createPortal(
     <motion.div
       className={styles.modalOverlay}
@@ -173,7 +171,7 @@ function MobileProfileModal() {
         </div>
       </motion.div>
     </motion.div>,
-    document.getElementById("modal-root")
+    document.getElementById("modal-root"),
   );
 }
 

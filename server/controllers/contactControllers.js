@@ -312,6 +312,61 @@ const deleteContact = async (req, res) => {
   }
 };
 
+const deleteMultipleContacts = async (req, res) => {
+  try {
+    const { contactIds } = req.body;
+
+    // Validate the supplied IDs
+    if (!Array.isArray(contactIds) || contactIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide at least one contact ID.",
+      });
+    }
+
+    // Ensure IDs are valid positive integers and remove duplicates
+    const validIds = [...new Set(contactIds)];
+
+    if (validIds.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+      return res.status(400).json({
+        success: false,
+        message: "One or more contact IDs are invalid.",
+      });
+    }
+
+    // Get the authenticated user's ID.
+    // Adjust this if your authentication middleware uses another property.
+    const userId = req.user.id;
+
+    // Generate the required SQL placeholders
+    const placeholders = validIds.map(() => "?").join(", ");
+
+    const query = `
+      DELETE FROM contact_profiles
+      WHERE user_id = ?
+      AND id IN (${placeholders})
+    `;
+
+    const [result] = await DatabaseConnection().execute(query, [
+      userId,
+      ...validIds,
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: `${result.affectedRows} contact(s) deleted successfully.`,
+      deletedCount: result.affectedRows,
+    });
+  } catch (error) {
+    console.error("Error deleting multiple contacts:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "An error occurred while deleting the selected contacts.",
+    });
+  }
+};
+
 const getContactById = async (req, res) => {
   const parsedId = parseInt(req.params.id);
   if (isNaN(parsedId)) {
@@ -383,5 +438,6 @@ module.exports = {
   createContact,
   updateContact,
   deleteContact,
+  deleteMultipleContacts,
   getContactById,
 };

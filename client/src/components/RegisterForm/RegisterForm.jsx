@@ -28,6 +28,7 @@ const RegisterForm = ({ error }) => {
             id="firstName"
             name="firstName"
             type="text"
+            disabled={isPending}
             placeholder="Daniel"
             className={styles.inputField}
             required
@@ -42,6 +43,7 @@ const RegisterForm = ({ error }) => {
             id="otherNames"
             name="otherNames"
             type="text"
+            disabled={isPending}
             placeholder="Asante Otchere"
             className={styles.inputField}
             required
@@ -56,6 +58,7 @@ const RegisterForm = ({ error }) => {
             id="email"
             name="email"
             type="email"
+            disabled={isPending}
             placeholder="damien.james@gmail.com"
             className={styles.inputField}
             required
@@ -70,12 +73,15 @@ const RegisterForm = ({ error }) => {
             <input
               id="password"
               name="password"
+              disabled={isPending}
               type={showPassword ? "text" : "password"}
               placeholder="••••••••"
               className={styles.inputField}
               required
+              minLength={8}
             />
             <button
+              disabled={isPending}
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               className={styles.passwordToggle}
@@ -98,12 +104,15 @@ const RegisterForm = ({ error }) => {
             <input
               id="confirmPassword"
               name="confirmPassword"
+              disabled={isPending}
               type={showConfirmPassword ? "text" : "password"}
               placeholder="••••••••"
               className={styles.inputField}
               required
+              minLength={8}
             />
             <button
+              disabled={isPending}
               type="button"
               onClick={() => setShowConfirmPassword((prev) => !prev)}
               className={styles.passwordToggle}

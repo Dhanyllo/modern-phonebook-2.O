@@ -37,8 +37,22 @@ function HeaderNormal() {
   const notificationTimer = useRef();
 
   const handleChange = (event) => {
+    const value = event.target.value;
+
     setSearchParams(
-      { search: event.target.value },
+      (prev) => {
+        const params = new URLSearchParams(prev);
+
+        if (value.trim()) {
+          params.set("search", value);
+          params.set("searchPage", "1");
+        } else {
+          params.delete("search");
+          params.delete("searchPage");
+        }
+
+        return params;
+      },
       {
         replace: true,
         preventScrollReset: true,

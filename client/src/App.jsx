@@ -23,14 +23,23 @@ import Register, { action as registerAction } from "./pages/Register/Register";
 import Login, { action as loginAction } from "./pages/Login/Login";
 import ProfilePage, { profileAction } from "./pages/ProfilePage/ProfilePage";
 import OtpForm, { action as otpAction } from "./pages/OtpForm/OtpForm";
-import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword/ResetPassword";
+import ForgotPassword, {
+  action as forgotPasswordAction,
+} from "./pages/ForgotPassword/ForgotPassword";
+import RecoverOtpSession, {
+  action as recoverOtpSessionAction,
+} from "./pages/RecoverOtpSession/RecoverOtpSession";
+import ResetPassword, {
+  action as resetPasswordAction,
+} from "./pages/ResetPassword/ResetPassword";
 import ChangePassword, {
-  changePasswordAction,
+  action as changePasswordAction,
 } from "./pages/ChangePassword/ChangePassword";
 import NavigationProgress from "./components/NavigationProgressBar/NavigationProgress";
 import RevalidateOnPageShow from "./components/RevalidateOnPageShow";
+import ResetPasswordError from "./components/ResetPasswordError/ResetPasswordError";
 import { authRedirectLoader } from "./authRedirectLoader";
+import { resetPasswordLoader } from "./resetPasswordLoader";
 
 // Define routes here
 const router = createBrowserRouter(
@@ -73,14 +82,46 @@ const router = createBrowserRouter(
         element={<OtpForm />}
         action={otpAction}
         loader={authRedirectLoader}
+        shouldRevalidate={({ actionResult, defaultShouldRevalidate }) => {
+          if (actionResult?.success) {
+            return false;
+          }
+
+          return defaultShouldRevalidate;
+        }}
       />
-      <Route path="/resetPassword" element={<ResetPassword />} />
+      <Route
+        path="/resetPassword"
+        element={<ResetPassword />}
+        action={resetPasswordAction}
+        loader={resetPasswordLoader}
+        errorElement={<ResetPasswordError />}
+        shouldRevalidate={({ actionResult, defaultShouldRevalidate }) => {
+          // Prevent loader revalidation after a successful password reset,
+          // since the password-reset session has already been consumed.
+          if (actionResult?.success) {
+            return false;
+          }
+
+          // Preserve React Router's default revalidation behaviour otherwise.
+          return defaultShouldRevalidate;
+        }}
+      />
       <Route
         path="/changePassword"
         element={<ChangePassword />}
         action={changePasswordAction}
       />
-      <Route path="/forgotPassword" element={<ForgotPassword />} />
+      <Route
+        path="/forgotPassword"
+        element={<ForgotPassword />}
+        action={forgotPasswordAction}
+      />
+      <Route
+        path="/recover-verification"
+        element={<RecoverOtpSession />}
+        action={recoverOtpSessionAction}
+      />
       <Route path="*" element={<NotFound />} />
     </Route>,
   ),

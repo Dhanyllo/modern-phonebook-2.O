@@ -1,11 +1,50 @@
 import axiosClient from "../api/axiosClient";
 
-export async function resendOtp() {
+export async function resendOtp(apiUrl) {
   try {
-    await axiosClient.post("/auth/resend-otp", {}, { withCredentials: true });
+    const res = await axiosClient.post(
+      `${apiUrl}/auth/resend-otp`,
+      {},
+      {
+        withCredentials: true,
+      },
+    );
+
+    return res.data;
   } catch (err) {
+    // Request timed out
+    if (err.code === "ETIMEDOUT" || err.code === "ECONNABORTED") {
+      const error = new Error("The request took too long. Please try again.");
+
+      error.code = "REQUEST_TIMEOUT";
+      error.status = 408;
+      throw error;
+    }
+
+    // Server returned an HTTP error
+    if (err.response) {
+      const error = new Error(
+        err.response.data?.message || "Failed to resend OTP",
+      );
+
+      error.status = err.response.status;
+      error.code = err.response.data?.code || null;
+      throw error;
+    }
+
+    // Network failure
+    if (err.request) {
+      const error = new Error(
+        "Unable to reach the server. Please check your internet connection.",
+      );
+
+      error.code = "NETWORK_ERROR";
+      throw error;
+    }
+
+    // Unexpected error
     const error = new Error("Failed to resend OTP");
-    error.status = err.response ? err.response.status : 500;
+    error.code = "UNKNOWN_ERROR";
     throw error;
   }
 }

@@ -6,7 +6,6 @@ import { useNavigation } from "react-router-dom";
 import styles from "./Header2.module.css";
 
 function Header2(props) {
-  console.log(props);
   const Navigation = useNavigation();
   const [notificationToggle, setNotificationToggle] = useState(false);
   const isNavigatingToAllContacts = Navigation.location?.pathname === "/";

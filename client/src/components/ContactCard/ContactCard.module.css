@@ -71,7 +71,7 @@
 
 .heartIcon {
   width: 20px;
-  height: 15px;
+  height: 17px;
   cursor: pointer;
 }
 
@@ -170,21 +170,61 @@
   display: none;
 }
 
+.cardWrapDarkmode,
+.cardWrapLightmode {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Keep the card content above its own background. */
+.cardWrapDarkmode > *,
+.cardWrapLightmode > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Selected overlay covers the card without changing its dimensions. */
+.selectedCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 2px solid rgba(40, 120, 237, 0.8);
+  border-radius: inherit;
+  background: rgba(40, 120, 237, 0.14);
+  pointer-events: none;
+}
+
+.selectionMode .heartIcon {
+  display: none;
+}
+
+.selectionMode .viewLink:hover {
+  color: white;
+}
+
+.cardWrapDarkmode:hover.selectionMode,
+.cardWrapLightmode:hover.selectionMode {
+  cursor: pointer;
+  transform: none;
+}
+
 @media (max-width: 600px) {
+  .cardWrapLightmode,
   .cardWrapDarkmode {
+    width: 100%;
+    min-width: 0;
     flex-direction: row;
-    padding: 7px 0px 7px 15px;
+    padding: 4px 0px 4px 15px;
+    align-items: center;
     justify-content: left;
     background-color: inherit;
     box-shadow: none;
   }
 
-  .cardWrapLightmode {
-    flex-direction: row;
-    padding: 7px 0px 7px 15px;
-    justify-content: left;
-    background-color: inherit;
-    box-shadow: none;
+  .selectionMode.cardWrapDarkmode,
+  .selectionMode.cardWrapLightmode {
+    padding: 4px 0px 4px 0px;
   }
 
   .cardWrapDarkmode:hover {
@@ -192,7 +232,6 @@
     box-shadow:
       0 15px 40px rgba(0, 255, 150, 0.2),
       0 4px 10px rgba(0, 255, 150, 0.3);
-    box-shadow: none;
     background: linear-gradient(
       to top,
       rgba(0, 255, 150, 0.2),
@@ -207,6 +246,14 @@
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
     background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
     font-weight: 700;
+  }
+
+  .selectionMode.cardWrapDarkmode:hover,
+  .selectionMode.cardWrapLightmode:hover {
+    box-shadow: none;
+    background: none;
+    border: none;
+    font-weight: inherit;
   }
 
   .btnLayer {
@@ -248,25 +295,28 @@
 
   .cardWrapLightmode .arrowRight {
     width: 30px;
-    height: 100%;
+    height: 60px;
     display: flex;
-    align-self: center;
+    align-items: center;
+    justify-content: center;
     margin-left: auto;
     margin-right: 20px;
-    justify-content: center;
-    align-items: center;
     color: black;
   }
 
   .cardWrapDarkmode .arrowRight {
     width: 30px;
-    height: 100%;
+    height: 60px;
     display: flex;
-    align-self: center;
+    align-items: center;
+    justify-content: center;
     margin-left: auto;
     margin-right: 20px;
-    justify-content: center;
-    align-items: center;
     color: white;
+  }
+
+  /* Avoid the blue overlay in mobile list view. */
+  .selectedCard::after {
+    display: none;
   }
 }

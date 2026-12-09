@@ -2,7 +2,7 @@ import { Form } from "react-router-dom";
 import styles from "./ChangePassword.module.css";
 import { useDarkMode } from "../../hooks/useDarkmode";
 
-export const changePasswordAction = async ({ request }) => {
+export const action = async ({ request }) => {
   const formData = await request.formData();
 
   const currentPassword = formData.get("currentPassword");
@@ -18,14 +18,7 @@ export const changePasswordAction = async ({ request }) => {
     newPassword,
   });
 
-  // Example: send to backend
-  // const res = await fetch("/api/change-password", {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify({ currentPassword, newPassword }),
-  // });
-
-  return null; // redirect("/dashboard") on success if needed
+  return null;
 };
 
 const ChangePassword = () => {

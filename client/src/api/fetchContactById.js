@@ -8,16 +8,41 @@ export async function fetchContactById(apiUrl, id) {
 
     return res.data;
   } catch (err) {
-    // Handle unauthorized (401) separately
-    if (err.response && err.response.status === 401) {
-      const error = new Error("Not authenticated");
-      error.status = 401;
+    // Request timed out
+    if (err.code === "ETIMEDOUT" || err.code === "ECONNABORTED") {
+      const error = new Error("The request took too long. Please try again.");
+
+      error.code = "REQUEST_TIMEOUT";
+      error.status = 408;
       throw error;
     }
 
-    // Default error handling
+    // Server returned an HTTP error
+    if (err.response) {
+      const error = new Error(
+        err.response.status === 401
+          ? "Not authenticated"
+          : err.response.data?.message || "Failed to fetch contact",
+      );
+
+      error.status = err.response.status;
+      error.code = err.response.data?.code;
+      throw error;
+    }
+
+    // Network failure
+    if (err.request) {
+      const error = new Error(
+        "Unable to reach the server. Please check your internet connection.",
+      );
+
+      error.code = "NETWORK_ERROR";
+      throw error;
+    }
+
+    // Unexpected error
     const error = new Error("Failed to fetch contact");
-    error.status = err.response ? err.response.status : 500;
+    error.code = "UNKNOWN_ERROR";
     throw error;
   }
 }

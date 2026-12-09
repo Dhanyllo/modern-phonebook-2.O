@@ -94,7 +94,7 @@ function CreateContactModal() {
 
     // Append occupations
     formData.occupations.forEach((occ) =>
-      data.append("occupations[]", occ.value)
+      data.append("occupations[]", occ.value),
     );
 
     try {
@@ -102,7 +102,6 @@ function CreateContactModal() {
       const result = await createContact(apiUrl, data);
 
       if (result.success) {
-        console.log("Contact created successfully!");
         setActiveModal(null);
         navigate("/");
       }
@@ -274,7 +273,7 @@ function CreateContactModal() {
                     onChange={handleChange}
                   />
                 </div>
-              )
+              ),
             )}
           </div>
 
@@ -320,7 +319,7 @@ function CreateContactModal() {
         </form>
       </motion.div>
     </motion.div>,
-    document.getElementById("modal-root")
+    document.getElementById("modal-root"),
   );
 }
 

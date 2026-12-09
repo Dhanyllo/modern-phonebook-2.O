@@ -11,6 +11,8 @@
   overflow-x: auto;
   min-width: 0;
   width: 100%;
+  padding: 20px;
+  padding-top: 5px;
   padding-bottom: 60px;
 }
 
@@ -20,7 +22,6 @@
   grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
   column-gap: 16px;
   row-gap: 20px;
-  padding: 20px;
   padding-bottom: 40px;
 }
 
@@ -171,12 +172,242 @@
   background-color: #1d351c;
 }
 
+/* =================================
+   CONTACT MULTI-SELECTION
+================================= */
+
+.selectionToolbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  margin-bottom: 18px;
+  /* background-color: orange; */
+}
+
+.selectionToggle,
+.selectionCancel,
+.selectAllButton,
+.bulkDeleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.selectionToggle {
+  padding: 9px 13px;
+  background: transparent;
+  color: var(--text-color, #555);
+  border-color: #dedede;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.selectionToggle:hover {
+  background: rgba(128, 128, 128, 0.09);
+  border-color: #aaa;
+}
+
+.selectionActions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid #dedede;
+  border-radius: 11px;
+  background: var(--card-background, #fff);
+}
+
+.selectionInfo,
+.selectionButtons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.selectionInfo {
+  font-size: 13px;
+  color: var(--text-color, #444);
+}
+
+.selectionInfo strong {
+  font-weight: 700;
+}
+
+.selectionCancel,
+.selectAllButton {
+  width: 34px;
+  height: 34px;
+  background: transparent;
+  border-color: #dedede;
+  color: var(--text-color, #555);
+}
+
+.selectionCancel:hover,
+.selectAllButton:hover {
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.bulkDeleteButton {
+  min-height: 34px;
+  padding: 7px 12px;
+  background: #dc3545;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bulkDeleteButton:hover:not(:disabled) {
+  background: #bd2635;
+}
+
+.bulkDeleteButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.deleteLoading {
+  font-size: 12px;
+}
+
+/* =================================
+   CONTACT CARD SELECTION
+================================= */
+
+/* This wrapper does not add spacing around desktop cards. */
+.contactSelectionRow {
+  width: 100%;
+  min-width: 0;
+}
+
+.contactCardWrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+/* One checkbox, positioned over the card on desktop/tablet. */
+.contactCheckbox {
+  position: absolute;
+  top: 15px;
+  left: 10px;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 25px;
+  height: 25px;
+  padding: 0;
+
+  border: 1.5px solid #a8b5c7;
+  border-radius: 7px;
+  background: white;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.contactCheckbox:hover {
+  border-color: #2878ed;
+  transform: scale(1.06);
+}
+
+.contactCheckboxActive {
+  background: #2878ed;
+  border-color: #2878ed;
+}
+
+/* =================================
+   DARK MODE
+================================= */
+
+:global([data-darkmode="true"]) .selectionActions {
+  background: #202124;
+  border-color: #414141;
+}
+
+:global([data-darkmode="true"]) .selectionToggle,
+:global([data-darkmode="true"]) .selectionCancel,
+:global([data-darkmode="true"]) .selectAllButton {
+  color: #dedede;
+  border-color: #484848;
+}
+
+:global([data-darkmode="true"]) .selectionInfo {
+  color: #dedede;
+}
+
+:global([data-darkmode="true"]) .contactCheckbox {
+  border-color: #777;
+}
+
+:global([data-darkmode="true"]) .contactCheckboxActive {
+  background: #2878ed;
+  border-color: #2878ed;
+}
+
+:global([data-darkmode="true"]) .selectionToggle:hover,
+:global([data-darkmode="true"]) .selectionCancel:hover,
+:global([data-darkmode="true"]) .selectAllButton:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.contactCardWrapper:has(.contactCheckbox) {
+  isolation: isolate;
+}
+
+.contactCheckbox {
+  z-index: 10;
+}
+
 /* =========================================================
    RESPONSIVE DESIGN
    ========================================================= */
 
+@media (max-width: 500px) {
+  .selectionToolbar {
+    margin-bottom: 9px;
+  }
+
+  .selectionActions {
+    padding: 8px;
+  }
+
+  .selectionInfo {
+    gap: 7px;
+  }
+
+  .bulkDeleteButton {
+    padding: 7px 10px;
+  }
+}
+
 /* ===== Mobile View ===== */
 @media (max-width: 600px) {
+  .mainContainer {
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+
   .cardGrid {
     display: grid;
     grid-template-columns: 1fr;
@@ -213,6 +444,30 @@
     width: 100%;
     font-size: 0.9rem;
     padding: 0 15px;
+  }
+
+  .contactCardWrapper {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .contactCardWrapper > *:last-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .contactCheckbox {
+    position: static;
+    flex: 0 0 25px;
+    margin-left: 8px;
+    box-shadow: none;
+  }
+
+  .selectionToggle {
+    margin-left: 12px;
   }
 }
 

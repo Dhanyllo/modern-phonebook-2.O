@@ -5,16 +5,42 @@ export async function verifyOtp(apiUrl, payload) {
     const res = await axiosClient.post(`${apiUrl}/auth/verify-otp`, payload, {
       withCredentials: true,
     });
+
     return res.data;
   } catch (err) {
-    if (err.response?.status === 400) {
-      const error = new Error(err.response.data?.message || "Invalid OTP");
-      error.status = 400;
+    // Request timed out
+    if (err.code === "ETIMEDOUT" || err.code === "ECONNABORTED") {
+      const error = new Error("The request took too long. Please try again.");
+
+      error.code = "REQUEST_TIMEOUT";
+      error.status = 408;
       throw error;
     }
 
+    // Server returned an HTTP error
+    if (err.response) {
+      const error = new Error(
+        err.response.data?.message || "OTP verification failed",
+      );
+
+      error.status = err.response.status;
+      error.code = err.response.data?.code || null;
+      throw error;
+    }
+
+    // Network failure
+    if (err.request) {
+      const error = new Error(
+        "Unable to reach the server. Please check your internet connection.",
+      );
+
+      error.code = "NETWORK_ERROR";
+      throw error;
+    }
+
+    // Unexpected error
     const error = new Error("OTP verification failed");
-    error.status = err.response ? err.response.status : 500;
+    error.code = "UNKNOWN_ERROR";
     throw error;
   }
 }

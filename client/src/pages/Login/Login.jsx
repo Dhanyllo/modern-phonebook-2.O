@@ -1,17 +1,24 @@
 import AuthSidePanel from "../../components/AuthSidePanel/AuthSidePanel";
-import { Form, Link, useNavigation, useActionData } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { GoogleButton } from "../../components/GoogleButton/GoogleButton";
-import styles from "./Login.module.css";
 import { useDarkMode } from "../../hooks/useDarkmode";
 import { loginUser } from "../../api/LoginUser";
-import { redirect } from "react-router-dom";
+import {
+  Form,
+  Link,
+  useNavigation,
+  useActionData,
+  useNavigate,
+  redirect,
+} from "react-router-dom";
+import styles from "./Login.module.css";
 
 // --- Action function for the form ---
 export async function action({ request }) {
   const apiUrl = import.meta.env.VITE_API_URL;
   const formData = await request.formData();
+
   const email = formData.get("email");
   const password = formData.get("password");
 
@@ -25,14 +32,24 @@ export async function action({ request }) {
 
     return redirect("/", { replace: true });
   } catch (error) {
-    if (error.status === 401) {
+    // Account exists but email verification is incomplete
+    if (error.status === 403 && error.code === "EMAIL_NOT_VERIFIED") {
+      return {
+        error:
+          "Your email address has not been verified. Redirecting you to email verification...",
+        redirectToRecovery: true,
+        email,
+      };
+    }
+
+    if (error.status === 400) {
       return {
         error: "Invalid email or password.",
       };
     }
 
     return {
-      error: error.message,
+      error: error.message || "Something went wrong. Please try again.",
     };
   }
 }
@@ -41,9 +58,29 @@ const Login = () => {
   const { darkMode } = useDarkMode();
   const apiUrl = import.meta.env.VITE_API_URL;
   const [showPassword, setShowPassword] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const navigate = useNavigate();
+
   const navigation = useNavigation();
   const actionData = useActionData();
   const isPending = navigation.state === "submitting";
+
+  useEffect(() => {
+    if (!actionData?.redirectToRecovery) return;
+
+    setIsRedirecting(true);
+
+    const timer = setTimeout(() => {
+      navigate("/recover-verification", {
+        replace: true,
+        state: {
+          email: actionData.email,
+        },
+      });
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [actionData, navigate]);
 
   const handleGoogleLogin = () => {
     window.location.href = `${apiUrl}/google`;
@@ -82,6 +119,7 @@ const Login = () => {
                 <input
                   id="email"
                   name="email"
+                  disabled={isPending || isRedirecting}
                   type="email"
                   placeholder="damien.james@gmail.com"
                   className={styles.inputField}
@@ -97,6 +135,7 @@ const Login = () => {
                   <input
                     id="password"
                     name="password"
+                    disabled={isPending || isRedirecting}
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••"
                     className={styles.inputField}
@@ -124,12 +163,17 @@ const Login = () => {
               <button
                 type="submit"
                 className={styles.submitButton}
-                disabled={isPending}
+                disabled={isPending || isRedirecting}
               >
                 {isPending ? (
                   <div className={styles.loadingWrapper}>
                     <Loader2 className={styles.loadingIcon} />
                     Signing In...
+                  </div>
+                ) : isRedirecting ? (
+                  <div className={styles.loadingWrapper}>
+                    <Loader2 className={styles.loadingIcon} />
+                    Redirecting...
                   </div>
                 ) : (
                   <div className={styles.buttonContent}>
