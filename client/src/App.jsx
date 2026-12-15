@@ -22,7 +22,11 @@ import Favourites, {
 import Register, { action as registerAction } from "./pages/Register/Register";
 import Login, { action as loginAction } from "./pages/Login/Login";
 import ProfilePage, { profileAction } from "./pages/ProfilePage/ProfilePage";
-import OtpForm, { action as otpAction } from "./pages/OtpForm/OtpForm";
+import OtpForm, {
+  action as otpAction,
+  pendingEmailAction,
+} from "./pages/OtpForm/OtpForm";
+
 import ForgotPassword, {
   action as forgotPasswordAction,
 } from "./pages/ForgotPassword/ForgotPassword";
@@ -39,6 +43,7 @@ import NavigationProgress from "./components/NavigationProgressBar/NavigationPro
 import RevalidateOnPageShow from "./components/RevalidateOnPageShow";
 import ResetPasswordError from "./components/ResetPasswordError/ResetPasswordError";
 import { authRedirectLoader } from "./authRedirectLoader";
+import { requireAuthLoader } from "./requireAuthLoader.js";
 import { resetPasswordLoader } from "./resetPasswordLoader";
 
 // Define routes here
@@ -90,6 +95,13 @@ const router = createBrowserRouter(
           return defaultShouldRevalidate;
         }}
       />
+      <Route
+        path="/verify-email"
+        element={<OtpForm />}
+        action={pendingEmailAction}
+        loader={requireAuthLoader}
+      />
+
       <Route
         path="/resetPassword"
         element={<ResetPassword />}

@@ -1,5 +1,6 @@
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
+const db = require("../config/config.js");
 
 passport.use(
   new GoogleStrategy(
@@ -22,7 +23,7 @@ passport.use(
         // 1. Look up user by provider_id or email
         const [rows] = await db.query(
           "SELECT * FROM users WHERE provider_id = ? AND provider = 'google' OR email = ?",
-          [googleId, email]
+          [googleId, email],
         );
 
         let user;
@@ -34,7 +35,7 @@ passport.use(
           const [result] = await db.query(
             `INSERT INTO users (email, first_name, other_names, provider, provider_id, is_verified) 
              VALUES (?, ?, ?, 'google', ?, true)`,
-            [email, firstName, otherNames, googleId]
+            [email, firstName, otherNames, googleId],
           );
 
           user = {
@@ -53,8 +54,8 @@ passport.use(
         console.error("GoogleStrategy error:", err);
         return done(err, null);
       }
-    }
-  )
+    },
+  ),
 );
 
 module.exports = passport;

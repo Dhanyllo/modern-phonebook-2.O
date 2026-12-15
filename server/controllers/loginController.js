@@ -1,8 +1,7 @@
-const DatabaseConnection = require("../config/config.js");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
-db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const login = async (req, res) => {
   try {
@@ -83,9 +82,6 @@ const login = async (req, res) => {
     const accessToken = jwt.sign(
       {
         id: user.id,
-        email: user.email,
-        first_name: user.first_name,
-        other_names: user.other_names,
       },
       process.env.JWT_SECRET,
       { expiresIn: "15m" },
@@ -94,9 +90,6 @@ const login = async (req, res) => {
     const refreshToken = jwt.sign(
       {
         id: user.id,
-        email: user.email,
-        first_name: user.first_name,
-        other_names: user.other_names,
       },
       process.env.JWT_REFRESH_SECRET,
       { expiresIn: "7d" },

@@ -5,13 +5,28 @@ import {
   useActionData,
   useNavigation,
   useNavigate,
+  useLocation,
+  redirect,
 } from "react-router-dom";
+
 import { ArrowUpRight } from "lucide-react";
 import OtpInput from "../../components/OtpInput/OtpInput";
+
 import { useDarkMode } from "../../hooks/useDarkmode";
+
 import { verifyOtp } from "../../api/verifyOtp";
 import { resendOtp } from "../../api/resendOtp";
+
+import { verifyPendingEmail } from "../../api/verifyPendingEmail";
+import { resendPendingEmailOtp } from "../../api/resendPendingEmailOtp";
+
+import { queryClient as globalQueryClient } from "../../queryClient";
+
 import styles from "./OtpForm.module.css";
+
+// --------------------------------------------------
+// Signup OTP Action
+// --------------------------------------------------
 
 export const action = async ({ request }) => {
   const apiUrl = import.meta.env.VITE_API_URL;
@@ -53,14 +68,75 @@ export const action = async ({ request }) => {
   }
 };
 
+// --------------------------------------------------
+// Pending Email Verification Action
+// --------------------------------------------------
+
+export const pendingEmailAction = async ({ request }) => {
+  const apiUrl = import.meta.env.VITE_API_URL;
+  const formData = await request.formData();
+  const otp = formData.get("otp");
+
+  if (!otp || !/^\d{6}$/.test(otp)) {
+    return {
+      error: "Please enter a valid 6-digit OTP.",
+    };
+  }
+
+  try {
+    const result = await verifyPendingEmail(apiUrl, { otp });
+
+    // Update the cached profile after successful verification.
+    if (result.user) {
+      globalQueryClient.setQueryData(["myProfile"], (oldProfile) => ({
+        ...oldProfile,
+        user: result.user,
+      }));
+    } else {
+      await globalQueryClient.invalidateQueries({
+        queryKey: ["myProfile"],
+      });
+    }
+
+    return {
+      success: true,
+      flow: "pending_email",
+      message: result.message || "Your email address has been verified.",
+    };
+  } catch (error) {
+    const errorStatus = error.response?.status ?? error.status;
+
+    if (errorStatus === 401 || errorStatus === 403) {
+      return redirect("/login");
+    }
+
+    return {
+      error: error.message || "Email verification failed.",
+    };
+  }
+};
+
+// --------------------------------------------------
+// Constants
+// --------------------------------------------------
+
 const RESEND_DELAY = 120;
+
+// --------------------------------------------------
+// Component
+// --------------------------------------------------
 
 const OtpForm = () => {
   const actionData = useActionData();
   const navigation = useNavigation();
   const navigate = useNavigate();
+  const location = useLocation();
 
+  const [returnTo] = useState(() => location.state?.from || "/");
   const isPending = navigation.state === "submitting";
+
+  // Determine the verification flow from the current route.
+  const isPendingEmailVerification = location.pathname === "/verify-email";
 
   const [otpValue, setOtpValue] = useState("");
   const [timeLeft, setTimeLeft] = useState(0);
@@ -72,7 +148,12 @@ const OtpForm = () => {
   const [notificationSource, setNotificationSource] = useState("");
 
   const { darkMode } = useDarkMode();
+
   const apiUrl = import.meta.env.VITE_API_URL;
+
+  // --------------------------------------------------
+  // Verification State
+  // --------------------------------------------------
 
   const sessionExpired = Boolean(
     actionData?.sessionExpired || resendSessionExpired,
@@ -80,9 +161,7 @@ const OtpForm = () => {
 
   const signupRecoveryComplete = Boolean(actionData?.signupRecoveryComplete);
 
-  const verificationComplete = Boolean(
-    actionData?.success || signupRecoveryComplete,
-  );
+  const verificationComplete = Boolean(actionData?.success);
 
   const displayedError = isPending
     ? ""
@@ -90,12 +169,18 @@ const OtpForm = () => {
       ? activeError
       : actionData?.error || "";
 
+  // --------------------------------------------------
+  // OTP Input Handler
+  // --------------------------------------------------
+
   const handleOtpChange = (value) => {
     setOtpValue(value);
   };
 
-  // Successful verification has different destinations
-  // depending on the flow.
+  // --------------------------------------------------
+  // Successful Verification Navigation
+  // --------------------------------------------------
+
   useEffect(() => {
     if (signupRecoveryComplete) {
       const timer = setTimeout(() => {
@@ -106,15 +191,32 @@ const OtpForm = () => {
     }
 
     if (actionData?.success) {
+      const destination = isPendingEmailVerification ? "/profile" : "/";
+
       const timer = setTimeout(() => {
-        navigate("/", { replace: true });
-      }, 2000);
+        navigate(destination, {
+          replace: true,
+          ...(destination === "/profile" && {
+            state: {
+              from: returnTo,
+            },
+          }),
+        });
+      }, 3000);
 
       return () => clearTimeout(timer);
     }
-  }, [actionData?.success, signupRecoveryComplete, navigate]);
+  }, [
+    actionData?.success,
+    signupRecoveryComplete,
+    isPendingEmailVerification,
+    navigate,
+  ]);
 
-  // OTP resend countdown.
+  // --------------------------------------------------
+  // OTP Resend Countdown
+  // --------------------------------------------------
+
   useEffect(() => {
     if (timeLeft <= 0) return;
 
@@ -125,7 +227,10 @@ const OtpForm = () => {
     return () => clearTimeout(timer);
   }, [timeLeft]);
 
-  // Clear resend success notification.
+  // --------------------------------------------------
+  // Clear Resend Success Notification
+  // --------------------------------------------------
+
   useEffect(() => {
     if (!resendSuccess) return;
 
@@ -136,13 +241,19 @@ const OtpForm = () => {
     return () => clearTimeout(timer);
   }, [resendSuccess]);
 
-  // Track whether the current notification came from
-  // verification or the resend operation.
+  // --------------------------------------------------
+  // Track Notification Source
+  // --------------------------------------------------
+
   useEffect(() => {
     if (navigation.state === "submitting") {
       setNotificationSource("verification");
     }
   }, [navigation.state]);
+
+  // --------------------------------------------------
+  // Resend OTP Handler
+  // --------------------------------------------------
 
   const handleResend = async () => {
     if (isResending || timeLeft > 0 || sessionExpired || verificationComplete) {
@@ -155,7 +266,10 @@ const OtpForm = () => {
     setResendSuccess("");
 
     try {
-      const result = await resendOtp(apiUrl);
+      // Select the appropriate resend API.
+      const result = isPendingEmailVerification
+        ? await resendPendingEmailOtp(apiUrl)
+        : await resendOtp(apiUrl);
 
       setOtpValue("");
       setOtpInputKey((prev) => prev + 1);
@@ -165,7 +279,8 @@ const OtpForm = () => {
         result.message || "A new OTP has been sent to your email.",
       );
     } catch (error) {
-      if (error.code === "OTP_SESSION_EXPIRED") {
+      // Only signup verification uses the recovery-session mechanism.
+      if (error.code === "OTP_SESSION_EXPIRED" && !isPendingEmailVerification) {
         setResendSessionExpired(true);
       }
 
@@ -177,16 +292,30 @@ const OtpForm = () => {
     }
   };
 
+  // --------------------------------------------------
+  // Page Content
+  // --------------------------------------------------
+
+  const pageTitle = isPendingEmailVerification
+    ? "Verify New Email"
+    : "Verify OTP";
+
+  const pageSubtitle = isPendingEmailVerification
+    ? "Enter the 6-digit code we sent to your new email address."
+    : "Enter the 6-digit code we sent to your email.";
+
+  // --------------------------------------------------
+  // Render
+  // --------------------------------------------------
+
   return (
     <div data-darkmode={darkMode} className={styles.page}>
       <div className={styles.card}>
-        <h2 className={styles.title}>Verify OTP</h2>
+        <h2 className={styles.title}>{pageTitle}</h2>
 
-        <p className={styles.subtitle}>
-          Enter the 6-digit code we sent to your email
-        </p>
+        <p className={styles.subtitle}>{pageSubtitle}</p>
 
-        {sessionExpired ? (
+        {sessionExpired && !isPendingEmailVerification ? (
           <div className={styles.sessionExpiredMessage}>
             <div className={styles.errorMessage}>
               {displayedError || "Your verification session has expired."}
@@ -204,13 +333,19 @@ const OtpForm = () => {
         ) : signupRecoveryComplete ? (
           <div className={styles.successMessage}>
             {actionData.message}
-            <p>You will be redirected to the login page shortly....</p>
+
+            <p>You will be redirected to the login page shortly...</p>
           </div>
         ) : (
           <>
             {actionData?.success && (
               <div className={styles.successMessage}>
                 {actionData.message} <span>✅</span>
+                <p>
+                  {isPendingEmailVerification
+                    ? "Redirecting you to your profile..."
+                    : "Verification completed successfully."}
+                </p>
               </div>
             )}
 

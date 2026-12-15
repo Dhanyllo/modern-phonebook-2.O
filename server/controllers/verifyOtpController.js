@@ -1,8 +1,6 @@
-const DatabaseConnection = require("../config/config.js");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-
-const db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const verifyOtp = async (req, res) => {
   try {
@@ -202,10 +200,6 @@ const verifyOtp = async (req, res) => {
     const accessToken = jwt.sign(
       {
         id: user.id,
-        email: user.email,
-        first_name: user.first_name,
-        other_names: user.other_names,
-        provider: "local",
       },
       process.env.JWT_SECRET,
       { expiresIn: "15m" },
@@ -214,10 +208,6 @@ const verifyOtp = async (req, res) => {
     const refreshToken = jwt.sign(
       {
         id: user.id,
-        email: user.email,
-        first_name: user.first_name,
-        other_names: user.other_names,
-        provider: "local",
       },
       process.env.JWT_REFRESH_SECRET,
       { expiresIn: "7d" },
@@ -304,82 +294,182 @@ const verifyOtp = async (req, res) => {
 };
 
 const verifyPendingEmail = async (req, res) => {
+  let connection;
+
   try {
-    const userId = req.user?.id; // From JWT middleware
+    const userId = req.user?.id;
     let { otp } = req.body;
 
     if (!userId) {
-      return res.status(401).json({ success: false, message: "Unauthorized" });
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
     }
-    if (!otp) {
-      return res
-        .status(400)
-        .json({ success: false, message: "OTP is required" });
+
+    if (!otp || typeof otp !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "OTP is required",
+      });
     }
 
     otp = otp.trim();
 
-    // Fetch user
-    const [rows] = await db.query(
-      `SELECT id, email, pending_email, pending_email_otp, pending_email_expires_at, is_verified 
-       FROM users 
-       WHERE id = ?`,
+    // Validate OTP format
+    if (!/^\d{6}$/.test(otp)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid OTP format",
+      });
+    }
+
+    connection = await db.getConnection();
+
+    await connection.beginTransaction();
+
+    // Fetch and lock the user's pending email record
+    const [rows] = await connection.query(
+      `SELECT 
+          id,
+          email,
+          pending_email,
+          pending_email_otp,
+          pending_email_expires_at
+       FROM users
+       WHERE id = ?
+       FOR UPDATE`,
       [userId],
     );
+
     if (rows.length === 0) {
-      return res
-        .status(404)
-        .json({ success: false, message: "User not found" });
+      await connection.rollback();
+
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
     }
+
     const user = rows[0];
 
     if (!user.pending_email) {
-      return res
-        .status(400)
-        .json({ success: false, message: "No pending email update" });
+      await connection.rollback();
+
+      return res.status(400).json({
+        success: false,
+        message: "No pending email update",
+      });
     }
 
-    // Check OTP
-    if (user.pending_email_otp !== otp) {
-      return res.status(400).json({ success: false, message: "Invalid OTP" });
+    // Check whether an OTP exists
+    if (!user.pending_email_otp || !user.pending_email_expires_at) {
+      await connection.rollback();
+
+      return res.status(400).json({
+        success: false,
+        message: "No valid OTP found. Please request a new one.",
+      });
     }
 
-    if (new Date() > new Date(user.pending_email_expires_at)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "OTP has expired" });
+    // Check OTP expiration
+    if (new Date(user.pending_email_expires_at).getTime() <= Date.now()) {
+      await connection.rollback();
+
+      return res.status(400).json({
+        success: false,
+        message: "OTP has expired",
+      });
     }
 
-    // Ensure email is still unique
-    const [emailCheck] = await db.query(
-      "SELECT id FROM users WHERE email = ?",
-      [user.pending_email],
+    // Generate HMAC hash of the submitted OTP
+    const hashedOtp = crypto
+      .createHmac("sha256", process.env.OTP_SECRET)
+      .update(otp)
+      .digest("hex");
+
+    // Compare OTP hashes safely
+    const storedOtpBuffer = Buffer.from(user.pending_email_otp, "hex");
+    const submittedOtpBuffer = Buffer.from(hashedOtp, "hex");
+
+    const isOtpValid =
+      storedOtpBuffer.length === submittedOtpBuffer.length &&
+      crypto.timingSafeEqual(storedOtpBuffer, submittedOtpBuffer);
+
+    if (!isOtpValid) {
+      await connection.rollback();
+
+      return res.status(400).json({
+        success: false,
+        message: "Invalid OTP",
+      });
+    }
+
+    const [emailCheck] = await connection.query(
+      `SELECT id
+          FROM users
+          WHERE email = ?
+          AND id != ?
+          LIMIT 1`,
+      [user.pending_email, userId],
     );
+
     if (emailCheck.length > 0) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Email already in use" });
+      await connection.rollback();
+
+      return res.status(400).json({
+        success: false,
+        message: "Email already in use",
+      });
     }
 
-    // ✅ Move pending_email → email and clear pending fields
-    await db.query(
-      `UPDATE users 
-       SET email = ?, 
-           pending_email = NULL, 
-           pending_email_otp = NULL, 
+    // Complete email update and clear pending verification fields
+    await connection.query(
+      `UPDATE users
+       SET email = ?,
+           pending_email = NULL,
+           pending_email_otp = NULL,
            pending_email_expires_at = NULL
        WHERE id = ?`,
       [user.pending_email, userId],
     );
 
-    res.json({
+    // Fetch updated user details
+    const [updatedRows] = await connection.query(
+      `SELECT
+          id,
+          first_name,
+          other_names,
+          email,
+          provider,
+          image_url
+       FROM users
+       WHERE id = ?`,
+      [userId],
+    );
+
+    await connection.commit();
+
+    return res.json({
       success: true,
       message: "Email updated and verified successfully",
-      newEmail: user.pending_email,
+      user: updatedRows[0],
     });
   } catch (err) {
+    if (connection) {
+      await connection.rollback();
+    }
+
     console.error("Verify pending email error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  } finally {
+    if (connection) {
+      connection.release();
+    }
   }
 };
 

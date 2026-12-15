@@ -1,8 +1,7 @@
-const DatabaseConnection = require("../config/config.js");
+const db = require("../config/config.js");
 const processAndSaveImage = require("../utils/processImage.js");
 const path = require("path");
 const fs = require("fs");
-const db = DatabaseConnection();
 
 const createContact = async (req, res) => {
   const connection = await db.getConnection();

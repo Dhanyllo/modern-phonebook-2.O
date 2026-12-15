@@ -19,9 +19,6 @@ const verifyJWT = (req, res, next) => {
 
     req.user = {
       id: decoded.id,
-      email: decoded.email,
-      first_name: decoded.first_name,
-      other_names: decoded.other_names,
     };
 
     next();

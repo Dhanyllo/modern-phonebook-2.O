@@ -1,10 +1,8 @@
-const DatabaseConnection = require("../config/config.js");
 const bcrypt = require("bcrypt");
 const transporter = require("../config/nodemailer.js");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-
-const db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const OTP_EXPIRATION_MS = 10 * 60 * 1000; // 10 minutes
 const OTP_SESSION_EXPIRATION_MS = 30 * 60 * 1000; // 30 minutes

@@ -1,6 +1,4 @@
-const DatabaseConnection = require("../config/config.js");
-
-db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const getContactDetails = async (req, res) => {
   const parsedId = parseInt(req.params.id);
@@ -9,7 +7,7 @@ const getContactDetails = async (req, res) => {
   try {
     const [results] = await db.query(
       "SELECT * FROM contact_profiles LEFT JOIN media_handles ON contact_profiles.id = media_handles.contact_id WHERE contact_profiles.id  = ?",
-      [parsedId]
+      [parsedId],
     );
     res.status(200).json(results[0]);
   } catch (err) {
@@ -25,7 +23,7 @@ const fetchOccupations = async (req, res) => {
   try {
     const [results] = await db.query(
       "SELECT contact_profiles.id AS contactID, occupations.id AS occupationID,occupation FROM contact_profiles INNER JOIN occupations ON contact_profiles.id = occupations.contact_id WHERE contact_profiles.id  = ?",
-      [parsedId]
+      [parsedId],
     );
     res.status(200).json(results);
   } catch (err) {

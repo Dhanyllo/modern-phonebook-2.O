@@ -1,9 +1,7 @@
-const DatabaseConnection = require("../config/config.js");
 const transporter = require("../config/nodemailer.js");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-
-const db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const resendOtp = async (req, res) => {
   const genericResponse = {
@@ -174,4 +172,141 @@ const resendOtp = async (req, res) => {
   }
 };
 
-module.exports = resendOtp;
+const resendPendingEmailOtp = async (req, res) => {
+  let connection;
+
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    if (!process.env.OTP_SECRET) {
+      throw new Error("OTP_SECRET is not configured");
+    }
+
+    connection = await db.getConnection();
+
+    await connection.beginTransaction();
+
+    // 1. Retrieve the user's pending email
+    const [rows] = await connection.query(
+      `SELECT id, email, pending_email
+       FROM users
+       WHERE id = ?
+       FOR UPDATE`,
+      [userId],
+    );
+
+    if (rows.length === 0) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const user = rows[0];
+
+    if (!user.pending_email) {
+      await connection.rollback();
+
+      return res.status(400).json({
+        success: false,
+        message: "No pending email update found",
+      });
+    }
+
+    // 2. Check whether another account owns or currently
+    // reserves this email address.
+    const [emailCheck] = await connection.query(
+      `SELECT id
+       FROM users
+       WHERE id != ?
+       AND (
+         email = ?
+         OR (
+           pending_email = ?
+           AND pending_email_expires_at > NOW()
+         )
+       )
+       LIMIT 1`,
+      [userId, user.pending_email, user.pending_email],
+    );
+
+    if (emailCheck.length > 0) {
+      await connection.rollback();
+
+      return res.status(400).json({
+        success: false,
+        message: "Email address is already in use",
+      });
+    }
+
+    // 3. Generate a new OTP
+    const otp = crypto.randomInt(100000, 1000000).toString();
+
+    const hashedOtp = crypto
+      .createHmac("sha256", process.env.OTP_SECRET)
+      .update(otp)
+      .digest("hex");
+
+    // OTP expires in 10 minutes
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+
+    // 4. Update the pending email OTP
+    await connection.query(
+      `UPDATE users
+       SET pending_email_otp = ?,
+           pending_email_expires_at = ?
+       WHERE id = ?`,
+      [hashedOtp, otpExpiry, userId],
+    );
+
+    await connection.commit();
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: user.pending_email,
+      subject: "Verify Your New Email Address",
+      html: `
+        <div>
+          <h2>Email Verification</h2>
+          <p>You requested to change your email address.</p>
+          <p>Your verification code is:</p>
+          <h1>${otp}</h1>
+          <p>This code expires in 10 minutes.</p>
+          <p>If you did not request this change, you can ignore this email.</p>
+        </div>
+      `,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "A new verification code has been sent to your pending email address.",
+    });
+  } catch (error) {
+    if (connection) {
+      await connection.rollback();
+    }
+
+    console.error("Resend pending email OTP error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to resend verification code. Please try again.",
+    });
+  } finally {
+    if (connection) {
+      connection.release();
+    }
+  }
+};
+
+module.exports = { resendOtp, resendPendingEmailOtp };

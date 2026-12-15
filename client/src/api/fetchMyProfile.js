@@ -6,7 +6,7 @@ export async function fetchMyProfile(apiUrl) {
       withCredentials: true,
     });
 
-    return res.data.user;
+    return res.data;
   } catch (err) {
     // Request timed out
     if (err.code === "ETIMEDOUT" || err.code === "ECONNABORTED") {

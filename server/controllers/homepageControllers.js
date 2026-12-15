@@ -1,6 +1,4 @@
-const DatabaseConnection = require("../config/config.js");
-
-db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const getAllContacts = async (req, res) => {
   try {

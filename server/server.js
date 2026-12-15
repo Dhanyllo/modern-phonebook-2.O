@@ -8,6 +8,8 @@ dotenv.config();
 const signup = require("./routes/signup.js");
 const verify_otp = require("./routes/verify-otp.js");
 const resend_otp = require("./routes/resend-otp.js");
+const verify_pending_email_otp = require("./routes/verify-pending-email-otp.js");
+const resend_pending_email_otp = require("./routes/resend-pending-email-otp.js");
 const recover_otp = require("./routes/recover-otp-session.js");
 const refresh_token = require("./routes/refresh-token.js");
 const googleAuth = require("./routes/googleAuth.js");
@@ -64,6 +66,8 @@ app.use("/", favourite);
 app.use("/", card_details);
 app.use("/", profile_update);
 app.use("/", profile_fetch);
+app.use("/auth", verify_pending_email_otp);
+app.use("/auth", resend_pending_email_otp);
 app.use("/", auth_check);
 app.use("/", contacts_CRUD);
 

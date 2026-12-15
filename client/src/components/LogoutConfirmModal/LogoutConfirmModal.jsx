@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useUI } from "../../context/UIContext";
 import { logoutUser } from "../../api/logoutUser";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import styles from "./LogoutConfirmModal.module.css";
 
 const modalVariants = {
@@ -23,6 +24,7 @@ const modalVariants = {
 };
 
 const LogoutConfirmModal = () => {
+  const queryClient = useQueryClient();
   const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
   const { activeModal, setActiveModal } = useUI();
   const navigate = useNavigate();
@@ -31,6 +33,9 @@ const LogoutConfirmModal = () => {
   const handleLogout = async () => {
     try {
       const result = await logoutUser(apiUrl);
+
+      // Remove all cached queries and mutations.
+      queryClient.clear();
 
       if (result.success) {
         setActiveModal(null);

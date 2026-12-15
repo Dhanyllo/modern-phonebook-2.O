@@ -1,8 +1,6 @@
 const crypto = require("crypto");
-const DatabaseConnection = require("../config/config.js");
 const generateTokens = require("../utils/generateTokens.js");
-
-db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const googleAuth = async (req, res) => {
   try {

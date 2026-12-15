@@ -1,5 +1,4 @@
 const multer = require("multer");
-const path = require("path");
 
 // Where Multer stores the *raw* uploaded file temporarily
 const storage = multer.memoryStorage();

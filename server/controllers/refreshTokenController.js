@@ -1,8 +1,6 @@
-const DatabaseConnection = require("../config/config.js");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-
-const db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const refreshToken = async (req, res) => {
   try {
@@ -66,9 +64,6 @@ const refreshToken = async (req, res) => {
     const newAccessToken = jwt.sign(
       {
         id: decodedPayload.id,
-        email: decodedPayload.email,
-        first_name: decodedPayload.first_name,
-        other_names: decodedPayload.other_names,
       },
       process.env.JWT_SECRET,
       { expiresIn: "15m" },

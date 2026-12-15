@@ -1,8 +1,6 @@
-const DatabaseConnection = require("../config/config.js");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-
-db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const logout = async (req, res) => {
   try {
@@ -19,20 +17,20 @@ const logout = async (req, res) => {
       if (decoded?.id) {
         const [rows] = await db.query(
           "SELECT refresh_token FROM users WHERE id = ?",
-          [decoded.id]
+          [decoded.id],
         );
 
         if (rows.length > 0 && rows[0].refresh_token) {
           const match = await bcrypt.compare(
             refreshToken,
-            rows[0].refresh_token
+            rows[0].refresh_token,
           );
 
           if (match) {
             // Invalidate refresh token
             await db.query(
               "UPDATE users SET refresh_token = NULL WHERE id = ?",
-              [decoded.id]
+              [decoded.id],
             );
           }
         }

@@ -1,7 +1,6 @@
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const transporter = require("../config/nodemailer.js");
-const DatabaseConnection = require("../config/config.js");
 const {
   RESET_SESSION_COOKIE,
   RESET_SESSION_DURATION,
@@ -10,8 +9,7 @@ const {
   createRandomToken,
   clearResetCookie,
 } = require("../utils/passwordResetUtils");
-
-db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const forgotPassword = async (req, res) => {
   try {

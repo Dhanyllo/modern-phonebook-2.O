@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { MdLightMode, MdNotificationsNone, MdAddCircle } from "react-icons/md";
 import { BsBrightnessHigh } from "react-icons/bs";
 import { IoNotifications } from "react-icons/io5";
@@ -20,6 +20,7 @@ import styles from "./HeaderNormal.module.css";
 function HeaderNormal() {
   const apiUrl = import.meta.env.VITE_API_URL;
   const { darkMode, setDarkMode } = useDarkMode();
+  const location = useLocation();
   const { setActiveModal, activeModal, setIsSearchMode } = useUI();
   const { isMobile, isTablet } = useBreakpoint();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -89,6 +90,19 @@ function HeaderNormal() {
     refetchOnMount: false,
     staleTime: 1000 * 60 * 60, // 1 hour
   });
+
+  const user = profile?.user;
+
+  const profilePicture = user?.image_url
+    ? user.image_url.startsWith("http")
+      ? user.image_url
+      : `${apiUrl}${user.image_url}`
+    : "/images/profile.jpg";
+
+  const displayName =
+    [user?.first_name, user?.other_names].filter(Boolean).join(" ") ||
+    user?.email ||
+    "User";
 
   useEffect(() => {
     const invalidMobileModals = ["mobileprofile", "mobileNotification"];
@@ -380,25 +394,20 @@ function HeaderNormal() {
             <div className={styles.profileImageContainer}>
               <img
                 className={styles.picture}
-                src="/images/profile.jpg"
+                src={profilePicture}
                 alt="profile-icon"
               />
             </div>
-            <div className={styles.profileName}>
-              {profile?.first_name}&nbsp;{profile?.other_names}
-            </div>
+            <div className={styles.profileName}>{displayName}</div>
           </div>
 
           <hr className={styles.profileHr1} />
 
           <div className={styles.profileFieldLayer2}>
             <Link
-              to=""
+              to="/profile"
+              state={{ from: location.pathname }}
               className={styles.profileLayer2Link}
-              onClick={(e) => {
-                e.preventDefault();
-                alert("Coming soon!");
-              }}
             >
               <GrUpdate size={15} />
               <div>Profile Update</div>

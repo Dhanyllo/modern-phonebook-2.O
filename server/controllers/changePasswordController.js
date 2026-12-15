@@ -1,8 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const DatabaseConnection = require("../config/config.js");
-
-db = DatabaseConnection();
+const db = require("../config/config.js");
 
 const changePassword = async (req, res) => {
   try {
@@ -16,7 +14,7 @@ const changePassword = async (req, res) => {
     // 1. Fetch user
     const [rows] = await db.query(
       "SELECT user_password, provider FROM users WHERE id = ?",
-      [userId]
+      [userId],
     );
     if (rows.length === 0) {
       return res
