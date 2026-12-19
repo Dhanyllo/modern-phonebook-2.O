@@ -449,6 +449,98 @@
   color: #aaa;
 }
 
+.securitySection {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.securityHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.securityIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4f46e5;
+  flex-shrink: 0;
+}
+
+.securityHeading h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.securityHeading p {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.changePasswordButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.changePasswordButton:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+:global([data-darkmode="true"]) .securitySection {
+  background: #202124;
+  border-color: #414141;
+}
+
+:global([data-darkmode="true"]) .securityIcon {
+  background: #30304d;
+  color: #a5b4fc;
+}
+
+:global([data-darkmode="true"]) .securityHeading h3 {
+  color: #f3f4f6;
+}
+
+:global([data-darkmode="true"]) .securityHeading p {
+  color: #9ca3af;
+}
+
+:global([data-darkmode="true"]) .changePasswordButton {
+  background: #292a2d;
+  border-color: #414141;
+  color: #e5e7eb;
+}
+
+:global([data-darkmode="true"]) .changePasswordButton:hover {
+  background: #35363a;
+  border-color: #555;
+}
+
 @media screen and (max-width: 412.99px) {
   .page {
     padding: 0px 16px 0px 16px;

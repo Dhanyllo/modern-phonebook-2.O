@@ -12,6 +12,7 @@ const verify_pending_email_otp = require("./routes/verify-pending-email-otp.js")
 const resend_pending_email_otp = require("./routes/resend-pending-email-otp.js");
 const recover_otp = require("./routes/recover-otp-session.js");
 const refresh_token = require("./routes/refresh-token.js");
+const report_bug = require("./routes/report-bug.js");
 const googleAuth = require("./routes/googleAuth.js");
 const login = require("./routes/login.js");
 const logout = require("./routes/logout.js");
@@ -62,6 +63,7 @@ app.use(verifyJWT);
 // Protected routes
 app.use("/", homepage);
 app.use("/", change_password);
+app.use("/", report_bug);
 app.use("/", favourite);
 app.use("/", card_details);
 app.use("/", profile_update);

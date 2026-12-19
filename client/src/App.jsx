@@ -20,8 +20,12 @@ import Favourites, {
   loader as favouritesLoader,
 } from "./pages/Favourites/Favourites";
 import Register, { action as registerAction } from "./pages/Register/Register";
+import ReportBug, { reportBugAction } from "./pages/ReportBug/ReportBug";
 import Login, { action as loginAction } from "./pages/Login/Login";
-import ProfilePage, { profileAction } from "./pages/ProfilePage/ProfilePage";
+import ProfilePage, {
+  profileAction,
+  profileLoader,
+} from "./pages/ProfilePage/ProfilePage";
 import OtpForm, {
   action as otpAction,
   pendingEmailAction,
@@ -81,7 +85,19 @@ const router = createBrowserRouter(
         action={registerAction}
         loader={authRedirectLoader}
       />
-      <Route path="/profile" element={<ProfilePage />} action={profileAction} />
+      <Route
+        path="/profile"
+        element={<ProfilePage />}
+        loader={profileLoader}
+        action={profileAction}
+      />
+      <Route
+        path="/report-bug"
+        element={<ReportBug />}
+        action={reportBugAction}
+        loader={requireAuthLoader}
+      />
+
       <Route
         path="/verify-otp"
         element={<OtpForm />}
@@ -122,6 +138,7 @@ const router = createBrowserRouter(
       <Route
         path="/changePassword"
         element={<ChangePassword />}
+        loader={requireAuthLoader}
         action={changePasswordAction}
       />
       <Route

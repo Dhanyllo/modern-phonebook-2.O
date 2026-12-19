@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import ReactDOM from "react-dom";
 import { motion } from "framer-motion";
+import { Link, useLocation } from "react-router-dom";
 import { RiCloseLine } from "react-icons/ri";
 import { useUI } from "../../context/UIContext";
-import { Link } from "react-router-dom";
 import { BsBrightnessHigh } from "react-icons/bs";
 import { TfiHelpAlt } from "react-icons/tfi";
 import { FiFlag, FiLogOut } from "react-icons/fi";
@@ -15,6 +15,7 @@ import styles from "./MobileProfileModal.module.css";
 
 function MobileProfileModal() {
   const { darkMode, setDarkMode } = useDarkMode();
+  const location = useLocation();
   const { activeModal, setActiveModal } = useUI();
   const apiUrl = import.meta.env.VITE_API_URL;
 
@@ -55,6 +56,19 @@ function MobileProfileModal() {
     staleTime: 1000 * 60 * 60, // 1 hour
   });
 
+  const user = profile?.user;
+
+  const profilePicture = user?.image_url
+    ? user.image_url.startsWith("http")
+      ? user.image_url
+      : `${apiUrl}${user.image_url}`
+    : "/images/profile.jpg";
+
+  const displayName =
+    [user?.first_name, user?.other_names].filter(Boolean).join(" ") ||
+    user?.email ||
+    "User";
+
   return ReactDOM.createPortal(
     <motion.div
       className={styles.modalOverlay}
@@ -89,12 +103,12 @@ function MobileProfileModal() {
             <div className={styles.profileImageContainer}>
               <img
                 className={styles.picture}
-                src="/images/profile.jpg"
+                src={profilePicture}
                 alt="profile-icon"
               />
             </div>
             <div className={styles.profileName}>
-              {profile?.first_name}&nbsp;{profile?.other_names}
+              <div className={styles.profileName}>{displayName}</div>
             </div>
           </div>
 
@@ -102,12 +116,10 @@ function MobileProfileModal() {
 
           <div className={styles.profileFieldLayer2}>
             <Link
-              to=""
+              to="/profile"
+              state={{ from: location.pathname }}
+              onClick={() => setActiveModal(null)}
               className={styles.profileLayer2Link}
-              onClick={(e) => {
-                e.preventDefault();
-                alert("Coming soon!");
-              }}
             >
               <GrUpdate size={15} />
               <div>Profile Update</div>
@@ -126,12 +138,9 @@ function MobileProfileModal() {
             </Link>
 
             <Link
-              to=""
+              to="/report-bug"
               className={styles.profileLayer2Link}
-              onClick={(e) => {
-                e.preventDefault();
-                alert("Coming soon!");
-              }}
+              onClick={() => setActiveModal(null)}
             >
               <FiFlag />
               <div>Report Bug</div>

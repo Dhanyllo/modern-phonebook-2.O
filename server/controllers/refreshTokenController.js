@@ -12,7 +12,7 @@ const refreshToken = async (req, res) => {
       });
     }
 
-    // 1. Verify the refresh token
+    // 1. Verify the refresh token.
     let decodedPayload;
 
     try {
@@ -29,7 +29,7 @@ const refreshToken = async (req, res) => {
       });
     }
 
-    // 2. Retrieve the user's stored refresh-token hash
+    // 2. Retrieve the user's stored refresh-token hash.
     const [rows] = await db.query(
       `SELECT refresh_token, email FROM users WHERE id = ?`,
       [decodedPayload.id],
@@ -37,12 +37,14 @@ const refreshToken = async (req, res) => {
 
     const user = rows[0];
 
-    if (!user) {
+    // 3. Reject missing users or revoked refresh tokens.
+    if (!user || !user.refresh_token) {
       return res.status(401).json({
-        message: "Invalid refresh token",
+        message: "Refresh token revoked or invalid",
       });
     }
 
+    // 4. Hash the incoming refresh token.
     const incomingHash = crypto
       .createHash("sha256")
       .update(refreshToken)
@@ -50,6 +52,7 @@ const refreshToken = async (req, res) => {
 
     const storedHash = Buffer.from(user.refresh_token, "hex");
 
+    // 5. Compare the hashes.
     const isMatch =
       storedHash.length === incomingHash.length &&
       crypto.timingSafeEqual(incomingHash, storedHash);
@@ -60,7 +63,7 @@ const refreshToken = async (req, res) => {
       });
     }
 
-    // 4. Issue a new access token
+    // 6. Issue a new access token.
     const newAccessToken = jwt.sign(
       {
         id: decodedPayload.id,
@@ -69,7 +72,7 @@ const refreshToken = async (req, res) => {
       { expiresIn: "15m" },
     );
 
-    // 5. Store the new access token in an HttpOnly cookie
+    // 7. Store the new access token in an HttpOnly cookie.
     res.cookie("access_token", newAccessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

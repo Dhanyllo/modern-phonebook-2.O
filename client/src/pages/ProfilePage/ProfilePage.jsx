@@ -10,6 +10,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { IoIosArrowBack } from "react-icons/io";
+import { LockKeyhole, ChevronRight } from "lucide-react";
 
 import { useDarkMode } from "../../hooks/useDarkmode";
 import { fetchMyProfile } from "../../api/fetchMyProfile";
@@ -145,7 +146,6 @@ const ProfilePage = () => {
   useEffect(() => {
     if (actionData?.emailVerificationPending) {
       navigate("/verify-email", {
-        replace: true,
         state: {
           from: returnTo,
         },
@@ -369,6 +369,28 @@ const ProfilePage = () => {
                 Changing your email address will require verification.
               </span>
             )}
+          </div>
+
+          <div className={styles.securitySection}>
+            <div className={styles.securityHeader}>
+              <div className={styles.securityIcon}>
+                <LockKeyhole size={19} />
+              </div>
+
+              <div className={styles.securityHeading}>
+                <h3>Account Security</h3>
+                <p>Manage your password and account security.</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className={styles.changePasswordButton}
+              onClick={() => navigate("/changePassword")}
+            >
+              <span>Change Password</span>
+              <ChevronRight size={18} />
+            </button>
           </div>
 
           {actionData?.error && (

@@ -24,13 +24,15 @@ html[data-darkmode="true"] .modalOverlay {
 .mainContainer {
   box-sizing: border-box;
   background: white;
-  height: 50%;
+  height: 60%;
   width: 100%;
   border-radius: 8px;
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
   overflow: auto;
 }
 
@@ -52,7 +54,9 @@ html[data-darkmode="true"] .mainContainer {
 }
 
 .modalClose svg {
-  transition: transform 0.3s ease, fill 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    fill 0.3s ease;
   fill: red;
 }
 
@@ -101,6 +105,7 @@ html[data-darkmode="true"] .profileLayer2Link:hover {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: normal;

@@ -425,14 +425,7 @@ function HeaderNormal() {
               <div>Help Center</div>
             </Link>
 
-            <Link
-              to=""
-              className={styles.profileLayer2Link}
-              onClick={(e) => {
-                e.preventDefault();
-                alert("Coming soon!");
-              }}
-            >
+            <Link to="/report-bug" className={styles.profileLayer2Link}>
               <FiFlag />
               <div>Report Bug</div>
             </Link>
