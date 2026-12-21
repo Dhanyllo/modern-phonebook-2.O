@@ -1,0 +1,648 @@
+/* =========================================
+   Page Wrapper
+========================================= */
+
+.pageWrapper {
+  min-height: 100vh;
+  padding: 35px 24px 25px;
+  color: #1f2937;
+  background: #f9fafb;
+  font-family: inherit;
+  transition: background-color 0.2s ease;
+}
+
+/* =========================================
+   Header
+========================================= */
+
+.headerSection {
+  max-width: 850px;
+  margin: 0 auto 45px;
+  text-align: center;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 35px;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.backButton:hover {
+  color: #2563eb;
+}
+
+.headerIcon {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 16px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.headerSection h1 {
+  margin: 0 0 12px;
+  color: #111827;
+  font-size: clamp(27px, 4vw, 36px);
+  font-weight: 700;
+}
+
+.headerSection > p {
+  max-width: 620px;
+  margin: 0 auto;
+  color: #6b7280;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   Main Content
+========================================= */
+
+.mainContent {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.supportLayout {
+  display: grid;
+  grid-template-columns: 0.85fr 1.5fr;
+  align-items: start;
+  gap: 28px;
+}
+
+/* =========================================
+   Support Information
+========================================= */
+
+.supportInfo {
+  padding: 30px 25px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+}
+
+.infoIcon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+  color: #2563eb;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.supportInfo h2 {
+  margin: 0 0 12px;
+  color: #1e3a8a;
+  font-size: 21px;
+}
+
+.supportInfo > p {
+  margin: 0;
+  color: #4b5563;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.infoDivider {
+  height: 1px;
+  margin: 25px 0;
+  background: #dbeafe;
+}
+
+.infoItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.infoItem:last-child {
+  margin-bottom: 0;
+}
+
+.infoItemIcon {
+  flex-shrink: 0;
+  color: #2563eb;
+}
+
+.infoItem h3 {
+  margin: 0 0 6px;
+  color: #1e3a8a;
+  font-size: 14px;
+}
+
+.infoItem p {
+  margin: 0;
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   Form Section
+========================================= */
+
+.formSection {
+  padding: 30px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.035);
+}
+
+.formHeader {
+  margin-bottom: 27px;
+}
+
+.formHeader h2 {
+  margin: 0 0 8px;
+  color: #111827;
+  font-size: 21px;
+}
+
+.formHeader p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   Form Fields
+========================================= */
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 21px;
+}
+
+.formGroup label {
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formGroup label span,
+.formFooter > p span {
+  color: #dc2626;
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 47px;
+  padding: 0 13px;
+  color: #9ca3af;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.inputWrapper:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.inputWrapper input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  color: #1f2937;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.formGroup input::placeholder,
+.formGroup textarea::placeholder {
+  color: #9ca3af;
+}
+
+.formGroup select,
+.formGroup textarea {
+  width: 100%;
+  color: #1f2937;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.formGroup select {
+  height: 47px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.formGroup textarea {
+  min-height: 150px;
+  padding: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.formGroup select:focus,
+.formGroup textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.formGroup input:disabled,
+.formGroup select:disabled,
+.formGroup textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* Remove browser's default autofill background */
+.formSection input:-webkit-autofill,
+.formSection input:-webkit-autofill:hover,
+.formSection input:-webkit-autofill:focus,
+.formSection textarea:-webkit-autofill,
+.formSection select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #1f2937;
+  caret-color: #1f2937;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* =========================================
+   Form Footer
+========================================= */
+
+.formFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 5px;
+}
+
+.formFooter > p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.submitButton {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 20px;
+  color: #ffffff;
+  background: #2563eb;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.submitButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* =========================================
+   Notifications
+========================================= */
+
+.successMessage,
+.errorMessage {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  margin-bottom: 22px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.successMessage {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.successMessage strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.successMessage p,
+.errorMessage p {
+  margin: 0;
+}
+
+.errorMessage {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.successMessage svg,
+.errorMessage svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* =========================================
+   Loading Spinner
+========================================= */
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   Footer
+========================================= */
+
+.pageFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 45px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+.pageFooter p {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* =========================================
+   Dark Mode
+========================================= */
+
+:global(html[data-darkmode="true"]) .pageWrapper {
+  color: #f3f4f6;
+  background: #1f2023;
+}
+
+:global(html[data-darkmode="true"]) .backButton {
+  color: #a1a1aa;
+}
+
+:global(html[data-darkmode="true"]) .backButton:hover {
+  color: #60a5fa;
+}
+
+:global(html[data-darkmode="true"]) .headerSection h1 {
+  color: #f3f4f6;
+}
+
+:global(html[data-darkmode="true"]) .headerSection > p {
+  color: #a1a1aa;
+}
+
+:global(html[data-darkmode="true"]) .headerIcon {
+  color: #60a5fa;
+  background: #26364d;
+}
+
+:global(html[data-darkmode="true"]) .eyebrow {
+  color: #60a5fa;
+}
+
+:global(html[data-darkmode="true"]) .supportInfo {
+  background: #252f3d;
+  border-color: #37475c;
+}
+
+:global(html[data-darkmode="true"]) .infoIcon {
+  color: #60a5fa;
+  background: #303d50;
+}
+
+:global(html[data-darkmode="true"]) .supportInfo h2,
+:global(html[data-darkmode="true"]) .infoItem h3 {
+  color: #bfdbfe;
+}
+
+:global(html[data-darkmode="true"]) .supportInfo > p,
+:global(html[data-darkmode="true"]) .infoItem p {
+  color: #cbd5e1;
+}
+
+:global(html[data-darkmode="true"]) .infoDivider {
+  background: #37475c;
+}
+
+:global(html[data-darkmode="true"]) .infoItemIcon {
+  color: #60a5fa;
+}
+
+:global(html[data-darkmode="true"]) .formSection {
+  background: #292a2d;
+  border-color: #45464a;
+  box-shadow: none;
+}
+
+:global(html[data-darkmode="true"]) .formHeader h2 {
+  color: #f3f4f6;
+}
+
+:global(html[data-darkmode="true"]) .formHeader p {
+  color: #a1a1aa;
+}
+
+:global(html[data-darkmode="true"]) .formGroup label {
+  color: #d1d5db;
+}
+
+:global(html[data-darkmode="true"]) .inputWrapper,
+:global(html[data-darkmode="true"]) .formGroup select,
+:global(html[data-darkmode="true"]) .formGroup textarea {
+  color: #f3f4f6;
+  background: #35363a;
+  border-color: #45464a;
+}
+
+:global(html[data-darkmode="true"]) .inputWrapper input {
+  color: #f3f4f6;
+}
+
+/* Dark mode autofill */
+:global(html[data-darkmode="true"])
+  .formSection
+  .inputWrapper
+  input:-webkit-autofill,
+:global(html[data-darkmode="true"])
+  .formSection
+  .inputWrapper
+  input:-webkit-autofill:hover,
+:global(html[data-darkmode="true"])
+  .formSection
+  .inputWrapper
+  input:-webkit-autofill:focus,
+:global(html[data-darkmode="true"])
+  .formSection
+  .inputWrapper
+  input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #35363a inset !important;
+  -webkit-text-fill-color: #f3f4f6 !important;
+  caret-color: #f3f4f6;
+  border: 0 !important;
+  background-color: transparent !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+:global(html[data-darkmode="true"]) .inputWrapper:focus-within,
+:global(html[data-darkmode="true"]) .formGroup select:focus,
+:global(html[data-darkmode="true"]) .formGroup textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+}
+
+:global(html[data-darkmode="true"]) .formFooter > p {
+  color: #a1a1aa;
+}
+
+:global(html[data-darkmode="true"]) .successMessage {
+  color: #86efac;
+  background: #183426;
+  border-color: #276443;
+}
+
+:global(html[data-darkmode="true"]) .errorMessage {
+  color: #fca5a5;
+  background: #3b2022;
+  border-color: #7f3035;
+}
+
+:global(html[data-darkmode="true"]) .pageFooter {
+  color: #71717a;
+}
+
+/* =========================================
+   Accessibility
+========================================= */
+
+.pageWrapper button:focus-visible,
+.pageWrapper a:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageWrapper *,
+  .pageWrapper *::before,
+  .pageWrapper *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 800px) {
+  .supportLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .supportInfo {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pageWrapper {
+    padding: 25px 16px;
+  }
+
+  .headerSection {
+    margin-bottom: 32px;
+  }
+
+  .formSection {
+    padding: 22px 17px;
+  }
+
+  .formRow {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .formFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+
+  .pageFooter {
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+}

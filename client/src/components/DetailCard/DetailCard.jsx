@@ -14,11 +14,9 @@ import {
   SiWhatsapp,
   SiGmail,
 } from "react-icons/si";
-import { useDarkMode } from "../../hooks/useDarkmode";
 import styles from "./DetailCard.module.css";
 
 function DetailCard(props) {
-  const darkMode = useDarkMode();
   const apiUrl = import.meta.env.VITE_API_URL;
   const modalVariants = {
     hidden: { opacity: 0, scale: 0.95, y: 20 },
@@ -88,7 +86,7 @@ END:VCARD
       }.vcf`,
       {
         type: "text/vcard",
-      }
+      },
     );
 
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
@@ -103,7 +101,7 @@ END:VCARD
         if (err.name === "NotAllowedError" || err.name === "AbortError") {
           console.warn("Native share not permitted or canceled:", err);
           alert(
-            "Sharing is not supported on this device or was canceled. Download instead for manual sharing..."
+            "Sharing is not supported on this device or was canceled. Download instead for manual sharing...",
           );
           handleDownload();
         } else {
@@ -112,7 +110,7 @@ END:VCARD
       }
     } else {
       alert(
-        "File sharing isn't supported on this device. Downloading instead..."
+        "File sharing isn't supported on this device. Downloading instead...",
       );
       handleDownload();
     }
@@ -176,7 +174,7 @@ END:VCARD
                 props.handleUpdateFavourite(
                   apiUrl,
                   props.id,
-                  !props.favourite_status
+                  !props.favourite_status,
                 );
               }}
             >

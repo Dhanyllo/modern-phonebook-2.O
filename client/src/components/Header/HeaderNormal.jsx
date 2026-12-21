@@ -413,14 +413,7 @@ function HeaderNormal() {
               <div>Profile Update</div>
             </Link>
 
-            <Link
-              to=""
-              className={styles.profileLayer2Link}
-              onClick={(e) => {
-                e.preventDefault();
-                alert("Coming soon!");
-              }}
-            >
+            <Link to="/help-center" className={styles.profileLayer2Link}>
               <TfiHelpAlt size={18} />
               <div>Help Center</div>
             </Link>

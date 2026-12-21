@@ -13,6 +13,7 @@ const resend_pending_email_otp = require("./routes/resend-pending-email-otp.js")
 const recover_otp = require("./routes/recover-otp-session.js");
 const refresh_token = require("./routes/refresh-token.js");
 const report_bug = require("./routes/report-bug.js");
+const contact_support = require("./routes/contact-support.js");
 const googleAuth = require("./routes/googleAuth.js");
 const login = require("./routes/login.js");
 const logout = require("./routes/logout.js");
@@ -56,6 +57,7 @@ app.use("/", googleAuth);
 app.use("/auth", login);
 app.use("/api/auth", logout);
 app.use("/auth", forgot_password);
+app.use("/api/support", contact_support);
 
 // Applying verifyJWT for all routes after this point
 app.use(verifyJWT);

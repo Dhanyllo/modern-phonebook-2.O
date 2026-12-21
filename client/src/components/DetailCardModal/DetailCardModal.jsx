@@ -2,11 +2,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import ReactDOM from "react-dom";
 import { motion } from "framer-motion";
 import DetailCard from "../DetailCard/DetailCard";
-import styles from "./DetailCardModal.module.css";
 import { useUI } from "../../context/UIContext";
 import { useDarkMode } from "../../hooks/useDarkmode";
 import { updateFavouriteStatus } from "../../api/updateFavouriteStatus";
 import { fetchContactById } from "../../api/fetchContactById";
+import styles from "./DetailCardModal.module.css";
 
 function DetailCardModal({ contactId, onContactLoad }) {
   const darkMode = useDarkMode();
@@ -52,15 +52,15 @@ function DetailCardModal({ contactId, onContactLoad }) {
       // Optimistically update contacts
       queryClient.setQueryData(["contacts"], (old) =>
         old?.map((contact) =>
-          contact.id === id ? { ...contact, favourite: newStatus } : contact
-        )
+          contact.id === id ? { ...contact, favourite: newStatus } : contact,
+        ),
       );
 
       // Optimistically update search results, if needed
       queryClient.setQueryData(["search"], (old) =>
         old?.map((contact) =>
-          contact.id === id ? { ...contact, favourite: newStatus } : contact
-        )
+          contact.id === id ? { ...contact, favourite: newStatus } : contact,
+        ),
       );
 
       return { previousContacts, previousSearch };
@@ -119,7 +119,7 @@ function DetailCardModal({ contactId, onContactLoad }) {
         />
       ) : null}
     </motion.div>,
-    document.getElementById("modal-root")
+    document.getElementById("modal-root"),
   );
 }
 

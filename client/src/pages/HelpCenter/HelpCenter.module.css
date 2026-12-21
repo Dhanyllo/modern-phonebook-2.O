@@ -1,0 +1,995 @@
+/* Main Wrapper */
+
+.pageWrapper {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 24px 30px;
+  background: #f9fafb;
+  color: #111827;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:global([data-darkmode="true"]) .pageWrapper {
+  color: #f3f4f6;
+  background: #18191b;
+}
+
+.mainContent {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+/* Hero Section */
+
+.heroSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 15px auto 50px;
+}
+
+.heroIcon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 15px;
+}
+
+.eyebrow {
+  margin-bottom: 12px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.heroSection h1 {
+  margin: 0 0 12px;
+  color: inherit;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.heroSection > p {
+  max-width: 550px;
+  margin: 0 auto 28px;
+  color: #6b7280;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Search */
+.searchWrapper {
+  width: 100%;
+  max-width: 620px;
+  min-height: 56px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 0 15px;
+
+  color: #9ca3af;
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* Focus styling */
+.searchWrapper:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+/* Search input */
+.searchWrapper input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+
+  color: #1f2937;
+  background: transparent;
+
+  border: none;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.searchWrapper input::placeholder {
+  color: #9ca3af;
+}
+
+/* Custom clear button */
+.clearSearch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px;
+
+  color: #9ca3af;
+  background: transparent;
+
+  border: none;
+  border-radius: 5px;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.clearSearch:hover {
+  color: #374151;
+  background: #f3f4f6;
+}
+
+.clearSearch:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Section Headings */
+
+.sectionHeading,
+.faqHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.sectionHeading h2,
+.faqHeader h2,
+.quickLinksSection > h2 {
+  margin: 0 0 7px;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.sectionHeading p,
+.faqHeader p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Categories */
+
+.categorySection {
+  margin-bottom: 48px;
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.categoryCard {
+  min-width: 0;
+  min-height: 105px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 19px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.categoryCard:hover,
+.activeCategory {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.categoryIcon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 9px;
+}
+
+.categoryInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.categoryInfo h3 {
+  margin: 0 0 6px;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.categoryInfo p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.categoryArrow {
+  flex-shrink: 0;
+  color: #9ca3af;
+}
+
+/* FAQ */
+
+.faqSection {
+  margin-bottom: 48px;
+  overflow-x: hidden;
+}
+
+.faqHeader {
+  margin-bottom: 18px;
+}
+
+.faqCount {
+  padding: 6px 10px;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.filterTabs {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 18px;
+  padding-bottom: 5px;
+  /* overflow-x: auto; */
+  /* scrollbar-width: thin; */
+}
+
+.filterTabs button {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  color: #6b7280;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.filterTabs button:hover {
+  color: #2563eb;
+  border-color: #93c5fd;
+}
+
+.filterTabs button.activeFilter {
+  color: #ffffff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.faqList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faqItem {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  transition: border-color 0.2s ease;
+}
+
+.faqItem:hover,
+.expandedFaq {
+  border-color: #bfdbfe;
+}
+
+.faqQuestion {
+  width: 100%;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px 19px;
+  color: #374151;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.faqQuestion span {
+  min-width: 0;
+}
+
+.faqChevron {
+  flex-shrink: 0;
+  color: #9ca3af;
+  transition: transform 0.2s ease;
+}
+
+.expandedFaq .faqChevron {
+  color: #2563eb;
+  transform: rotate(180deg);
+}
+
+.faqAnswer {
+  padding: 0 19px 18px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.faqAnswer p {
+  margin: 14px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* Empty State */
+
+.emptyState {
+  padding: 45px 20px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+}
+
+.emptyIcon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 15px;
+  color: #9ca3af;
+  background: #f3f4f6;
+  border-radius: 50%;
+}
+
+.emptyState h3 {
+  margin: 0 0 8px;
+  color: #374151;
+  font-size: 16px;
+}
+
+.emptyState p {
+  max-width: 420px;
+  margin: 0 auto 18px;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.emptyState button {
+  padding: 9px 16px;
+  color: #ffffff;
+  background: #2563eb;
+  border: none;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Contact Support */
+
+.supportSection {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 27px;
+  margin-bottom: 45px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+}
+
+.supportIcon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2563eb;
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+.supportContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.supportActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.supportContent h2 {
+  margin: 0 0 8px;
+  color: #1e3a8a;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.supportContent p {
+  max-width: 560px;
+  margin: 0 0 17px;
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.supportButton {
+  width: fit-content;
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 14px;
+  color: #ffffff;
+  background: #2563eb;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.supportButton:hover {
+  background: #1d4ed8;
+}
+
+/* Quick Links */
+
+.quickLinksSection {
+  margin-bottom: 35px;
+}
+
+.quickLinksSection > h2 {
+  margin-bottom: 17px;
+}
+
+.quickLinksGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.quickLink {
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  color: #4b5563;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 550;
+  transition: 0.2s ease;
+}
+
+.quickLink span {
+  flex: 1;
+  min-width: 0;
+}
+
+.quickLink > svg:first-child {
+  flex-shrink: 0;
+  color: #2563eb;
+}
+
+.quickLink > svg:last-child {
+  flex-shrink: 0;
+  color: #9ca3af;
+}
+
+.quickLink:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+  color: #2563eb;
+}
+
+/* Footer */
+
+.pageFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 20px;
+  color: #9ca3af;
+  border-top: 1px solid #e5e7eb;
+}
+
+.pageFooter p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Dark Mode */
+
+:global([data-darkmode="true"]) .heroIcon {
+  color: #60a5fa;
+  background: #1e3a5f;
+}
+
+:global([data-darkmode="true"]) .eyebrow {
+  color: #60a5fa;
+}
+
+:global([data-darkmode="true"]) .heroSection > p,
+:global([data-darkmode="true"]) .sectionHeading p,
+:global([data-darkmode="true"]) .faqHeader p {
+  color: #a1a1aa;
+}
+
+:global([data-darkmode="true"]) .searchWrapper {
+  color: #a1a1aa;
+  background: #292a2d;
+  border-color: #45464a;
+  box-shadow: none;
+}
+
+:global([data-darkmode="true"]) .searchWrapper input {
+  color: #f3f4f6;
+}
+
+:global([data-darkmode="true"]) .searchWrapper input::placeholder {
+  color: #9ca3af;
+}
+
+/* Dark mode focus */
+:global([data-darkmode="true"]) .searchWrapper:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* Dark mode clear button */
+:global([data-darkmode="true"]) .clearSearch {
+  color: #a1a1aa;
+}
+
+:global([data-darkmode="true"]) .clearSearch:hover {
+  color: #f3f4f6;
+  background: #3a3b40;
+}
+/* Categories */
+
+:global([data-darkmode="true"]) .categoryCard {
+  background: #202124;
+  border-color: #383a3e;
+}
+
+:global([data-darkmode="true"]) .categoryCard:hover,
+:global([data-darkmode="true"]) .activeCategory {
+  background: #252f3c;
+  border-color: #4778b5;
+}
+
+:global([data-darkmode="true"]) .categoryIcon {
+  color: #60a5fa;
+  background: #1e3a5f;
+}
+
+:global([data-darkmode="true"]) .categoryInfo h3 {
+  color: #e5e7eb;
+}
+
+:global([data-darkmode="true"]) .categoryInfo p {
+  color: #a1a1aa;
+}
+
+:global([data-darkmode="true"]) .categoryArrow {
+  color: #71717a;
+}
+
+/* FAQ */
+
+:global([data-darkmode="true"]) .faqCount {
+  color: #93c5fd;
+  background: #1e3a5f;
+}
+
+:global([data-darkmode="true"]) .filterTabs button {
+  color: #a1a1aa;
+  background: #202124;
+  border-color: #383a3e;
+}
+
+:global([data-darkmode="true"]) .filterTabs button:hover {
+  color: #60a5fa;
+  border-color: #4778b5;
+}
+
+:global([data-darkmode="true"]) .filterTabs button.activeFilter {
+  color: #ffffff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+:global([data-darkmode="true"]) .faqItem {
+  background: #202124;
+  border-color: #383a3e;
+}
+
+:global([data-darkmode="true"]) .faqItem:hover,
+:global([data-darkmode="true"]) .expandedFaq {
+  border-color: #4778b5;
+}
+
+:global([data-darkmode="true"]) .faqQuestion {
+  color: #e5e7eb;
+}
+
+:global([data-darkmode="true"]) .faqChevron {
+  color: #a1a1aa;
+}
+
+:global([data-darkmode="true"]) .expandedFaq .faqChevron {
+  color: #60a5fa;
+}
+
+:global([data-darkmode="true"]) .faqAnswer {
+  border-color: #383a3e;
+}
+
+:global([data-darkmode="true"]) .faqAnswer p {
+  color: #a1a1aa;
+}
+
+/* Empty State */
+
+:global([data-darkmode="true"]) .emptyState {
+  background: #202124;
+  border-color: #383a3e;
+}
+
+:global([data-darkmode="true"]) .emptyIcon {
+  color: #a1a1aa;
+  background: #292a2d;
+}
+
+:global([data-darkmode="true"]) .emptyState h3 {
+  color: #e5e7eb;
+}
+
+:global([data-darkmode="true"]) .emptyState p {
+  color: #a1a1aa;
+}
+
+/* Contact Support */
+
+:global([data-darkmode="true"]) .supportSection {
+  background: #1e3045;
+  border-color: #344b65;
+}
+
+:global([data-darkmode="true"]) .supportIcon {
+  color: #60a5fa;
+  background: #293b50;
+}
+
+:global([data-darkmode="true"]) .supportContent h2 {
+  color: #bfdbfe;
+}
+
+:global([data-darkmode="true"]) .supportContent p {
+  color: #cbd5e1;
+}
+
+/* Quick Links */
+
+:global([data-darkmode="true"]) .quickLink {
+  color: #d1d5db;
+  background: #202124;
+  border-color: #383a3e;
+}
+
+:global([data-darkmode="true"]) .quickLink:hover {
+  color: #60a5fa;
+  background: #252f3c;
+  border-color: #4778b5;
+}
+
+:global([data-darkmode="true"]) .quickLink > svg:first-child {
+  color: #60a5fa;
+}
+
+/* Footer */
+
+:global([data-darkmode="true"]) .pageFooter {
+  color: #71717a;
+  border-color: #383a3e;
+}
+
+/* Tablet */
+
+@media (max-width: 768px) {
+  .pageWrapper {
+    padding: 32px 20px 25px;
+  }
+
+  .heroSection {
+    margin-top: 10px;
+    margin-bottom: 40px;
+  }
+
+  .heroSection h1 {
+    font-size: 30px;
+  }
+
+  .categoryGrid {
+    gap: 12px;
+  }
+
+  .categoryCard {
+    padding: 15px;
+    gap: 11px;
+  }
+
+  .quickLinksGrid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Hide horizontal scrollbar in both themes */
+  .filterTabs {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .filterTabs::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Override global dark-mode scrollbar styling */
+  :global(html[data-darkmode="true"]) .filterTabs {
+    scrollbar-width: none;
+  }
+
+  :global(html[data-darkmode="true"]) .filterTabs::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .pageWrapper {
+    padding: 25px 14px 22px;
+  }
+
+  .heroSection {
+    margin: 5px auto 35px;
+  }
+
+  .heroIcon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .heroSection h1 {
+    font-size: 25px;
+    letter-spacing: -0.5px;
+  }
+
+  .heroSection > p {
+    max-width: 360px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .searchWrapper {
+    min-height: 52px;
+    gap: 9px;
+    padding: 0 11px;
+  }
+
+  .searchWrapper input {
+    font-size: 12px;
+  }
+
+  .categorySection,
+  .faqSection {
+    margin-bottom: 36px;
+  }
+
+  .sectionHeading h2,
+  .faqHeader h2,
+  .quickLinksSection > h2 {
+    font-size: 17px;
+  }
+
+  .categoryGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .categoryCard {
+    min-height: 88px;
+    padding: 14px;
+  }
+
+  .faqHeader {
+    align-items: flex-start;
+  }
+
+  .faqCount {
+    font-size: 10px;
+  }
+
+  .filterTabs {
+    gap: 7px;
+    margin-right: -14px;
+    padding-right: 14px;
+  }
+
+  .filterTabs button {
+    font-size: 11px;
+  }
+
+  .faqQuestion {
+    min-height: 58px;
+    padding: 15px;
+    font-size: 13px;
+  }
+
+  .faqAnswer {
+    padding: 0 15px 15px;
+  }
+
+  .faqAnswer p {
+    font-size: 12px;
+  }
+
+  .supportSection {
+    gap: 13px;
+    padding: 19px 15px;
+    margin-bottom: 35px;
+  }
+
+  .supportIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .supportContent h2 {
+    font-size: 15px;
+  }
+
+  .supportContent p {
+    font-size: 12px;
+  }
+
+  .quickLinksGrid {
+    gap: 9px;
+  }
+
+  .quickLink {
+    min-height: 53px;
+  }
+
+  .pageFooter {
+    align-items: flex-start;
+    text-align: center;
+  }
+
+  .pageFooter p {
+    font-size: 11px;
+  }
+}
+
+/* Small Mobile */
+
+@media (max-width: 375px) {
+  .pageWrapper {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .heroSection h1 {
+    font-size: 23px;
+  }
+
+  .supportSection {
+    gap: 10px;
+    padding: 16px 12px;
+  }
+
+  .supportIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .faqQuestion {
+    font-size: 12px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .pageWrapper *,
+  .pageWrapper *::before,
+  .pageWrapper *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.pageWrapper button:focus-visible,
+.pageWrapper a:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* General input focus */
+.pageWrapper input:focus-visible {
+  outline: none;
+}

@@ -113,12 +113,9 @@ function TabletProfileModal() {
           </Link>
 
           <Link
-            to=""
+            to="/help-center"
             className={styles.profileLayer2Link}
-            onClick={(e) => {
-              e.preventDefault();
-              alert("Coming soon!");
-            }}
+            onClick={() => setActiveModal(null)}
           >
             <TfiHelpAlt size={18} />
             <div>Help Center</div>

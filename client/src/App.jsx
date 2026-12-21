@@ -21,6 +21,10 @@ import Favourites, {
 } from "./pages/Favourites/Favourites";
 import Register, { action as registerAction } from "./pages/Register/Register";
 import ReportBug, { reportBugAction } from "./pages/ReportBug/ReportBug";
+import ContactSupport, {
+  action as contactSupportAction,
+} from "./pages/ContactSupport/ContactSupport";
+import HelpCenter from "./pages/HelpCenter/HelpCenter";
 import Login, { action as loginAction } from "./pages/Login/Login";
 import ProfilePage, {
   profileAction,
@@ -95,6 +99,18 @@ const router = createBrowserRouter(
         path="/report-bug"
         element={<ReportBug />}
         action={reportBugAction}
+        loader={requireAuthLoader}
+      />
+
+      <Route
+        path="/contact-support"
+        element={<ContactSupport />}
+        action={contactSupportAction}
+      />
+
+      <Route
+        path="/help-center"
+        element={<HelpCenter />}
         loader={requireAuthLoader}
       />
 
