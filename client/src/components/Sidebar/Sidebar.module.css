@@ -46,9 +46,9 @@
   border-style: solid;
   align-items: center;
   margin-bottom: 5px;
+  padding-top: 18px;
+  padding-bottom: 18px;
   padding-left: 20px;
-  padding-top: 5px;
-  padding-bottom: 5px;
   border-style: none;
   font-weight: 500;
   border-radius: 5px;
@@ -99,7 +99,7 @@
     justify-content: center;
     align-items: center;
     padding-left: 0px;
-    padding: 5px 0px;
+    padding: 17px 0px;
     width: 60px;
   }
 
