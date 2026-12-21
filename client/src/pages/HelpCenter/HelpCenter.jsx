@@ -10,7 +10,7 @@ import {
   ChevronRight,
   MessageCircle,
   Bug,
-  Mail,
+  ArrowLeft,
   LockKeyhole,
   UserRound,
   CircleHelp,
@@ -168,6 +168,13 @@ const HelpCenter = () => {
 
   return (
     <div className={styles.pageWrapper}>
+      <div className={styles.backNavigation}>
+        <Link to="/" className={styles.backButton}>
+          <ArrowLeft size={17} />
+          Back to Home
+        </Link>
+      </div>
+
       {/* Hero Section */}
 
       <section className={styles.heroSection}>

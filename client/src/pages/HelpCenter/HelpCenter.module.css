@@ -28,6 +28,25 @@
 }
 
 /* Hero Section */
+.backNavigation {
+  max-width: 1100px;
+  margin: 0 auto 20px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.backButton:hover {
+  color: #2563eb;
+}
 
 .heroSection {
   display: flex;
@@ -568,6 +587,14 @@
 }
 
 /* Dark Mode */
+
+:global(html[data-darkmode="true"]) .backButton {
+  color: #9ca3af;
+}
+
+:global(html[data-darkmode="true"]) .backButton:hover {
+  color: #60a5fa;
+}
 
 :global([data-darkmode="true"]) .heroIcon {
   color: #60a5fa;
