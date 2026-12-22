@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   Search,
@@ -137,6 +137,7 @@ const faqs = [
 
 const HelpCenter = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  const faqSectionRef = useRef(null);
   const [activeCategory, setActiveCategory] = useState("all");
   const [expandedFaq, setExpandedFaq] = useState(null);
 
@@ -241,11 +242,17 @@ const HelpCenter = () => {
                   className={`${styles.categoryCard} ${
                     activeCategory === category.id ? styles.activeCategory : ""
                   }`}
-                  onClick={() =>
-                    handleCategoryChange(
-                      activeCategory === category.id ? "all" : category.id,
-                    )
-                  }
+                  onClick={() => {
+                    const nextCategory =
+                      activeCategory === category.id ? "all" : category.id;
+
+                    handleCategoryChange(nextCategory);
+
+                    faqSectionRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }}
                   aria-pressed={activeCategory === category.id}
                 >
                   <div className={styles.categoryIcon}>
@@ -266,7 +273,7 @@ const HelpCenter = () => {
 
         {/* FAQ Section */}
 
-        <section className={styles.faqSection}>
+        <section ref={faqSectionRef} className={styles.faqSection}>
           <div className={styles.faqHeader}>
             <div>
               <h2>Frequently Asked Questions</h2>

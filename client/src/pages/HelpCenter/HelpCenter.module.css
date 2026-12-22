@@ -275,6 +275,7 @@
 /* FAQ */
 
 .faqSection {
+  scroll-margin-top: 30px;
   margin-bottom: 48px;
   overflow-x: hidden;
 }
