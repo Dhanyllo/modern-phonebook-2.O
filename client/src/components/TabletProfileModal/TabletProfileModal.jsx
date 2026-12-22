@@ -131,12 +131,9 @@ function TabletProfileModal() {
           </Link>
 
           <Link
-            to=""
+            to="/terms-and-policies"
             className={styles.profileLayer2Link}
-            onClick={(e) => {
-              e.preventDefault();
-              alert("Coming soon!");
-            }}
+            onClick={() => setActiveModal(null)}
           >
             <GrDocumentVerified />
             <div>Terms & Policies</div>

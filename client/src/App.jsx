@@ -21,6 +21,7 @@ import Favourites, {
 } from "./pages/Favourites/Favourites";
 import Register, { action as registerAction } from "./pages/Register/Register";
 import ReportBug, { reportBugAction } from "./pages/ReportBug/ReportBug";
+import TermsAndPolicies from "./pages/TermsAndPolicies/TermsAndPolicies";
 import ContactSupport, {
   action as contactSupportAction,
 } from "./pages/ContactSupport/ContactSupport";
@@ -107,6 +108,8 @@ const router = createBrowserRouter(
         element={<ContactSupport />}
         action={contactSupportAction}
       />
+
+      <Route path="/terms-and-policies" element={<TermsAndPolicies />} />
 
       <Route
         path="/help-center"

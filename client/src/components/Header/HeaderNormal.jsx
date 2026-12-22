@@ -423,14 +423,7 @@ function HeaderNormal() {
               <div>Report Bug</div>
             </Link>
 
-            <Link
-              to=""
-              className={styles.profileLayer2Link}
-              onClick={(e) => {
-                e.preventDefault();
-                alert("Coming soon!");
-              }}
-            >
+            <Link to="/terms-and-policies" className={styles.profileLayer2Link}>
               <GrDocumentVerified />
               <div>Terms & Policies</div>
             </Link>
