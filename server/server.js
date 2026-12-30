@@ -25,6 +25,7 @@ const card_details = require("./routes/contactsRoutes/card-details.js");
 const contacts_CRUD = require("./routes/contactsRoutes/contacts-CRUD.js");
 const profile_update = require("./routes/profile-update.js");
 const profile_fetch = require("./routes/profile-fetch.js");
+const notifications = require("./routes/notifications");
 const auth_check = require("./routes/auth-check.js");
 const verifyJWT = require("./middleware/verifyJWT.js");
 const helmet = require("helmet");
@@ -58,6 +59,7 @@ app.use("/auth", login);
 app.use("/api/auth", logout);
 app.use("/auth", forgot_password);
 app.use("/api/support", contact_support);
+app.use("/api/notifications", notifications);
 
 // Applying verifyJWT for all routes after this point
 app.use(verifyJWT);

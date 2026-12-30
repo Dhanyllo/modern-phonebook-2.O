@@ -1,4 +1,10 @@
 import React, { useEffect, useState } from "react";
+import {
+  useSearchParams,
+  useLoaderData,
+  redirect,
+  useOutletContext,
+} from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import ContactCard from "../../components/ContactCard/ContactCard";
 import UpdateFormModal from "../../components/UpdateFormModal/UpdateFormModal";
@@ -13,8 +19,6 @@ import MobileNotificationModal from "../../components/MobileNotificationModal/Mo
 import TabletNotificationModal from "../../components/TabletNotificationModal/TabletNotificationModal";
 import TabletProfileModal from "../../components/TabletProfileModal/TabletProfileModal";
 import SkeletonContactCard from "../../components/SkeletonContactCard/SkeletonContactCard";
-import { useLoaderData, useSearchParams, redirect } from "react-router-dom";
-
 import {
   useQuery,
   useMutation,
@@ -83,6 +87,7 @@ function Favourites() {
   const { dehydratedState, apiUrl } = useLoaderData();
   const { darkMode } = useDarkMode();
   const { activeModal, setActiveModal } = useUI();
+  const { notificationPosition, profilePosition } = useOutletContext();
   const [showSkeleton, setShowSkeleton] = useState(false);
   const [selectedContact, setSelectedContact] = useState("");
   const [selectedContactData, setSelectedContactData] = useState(null);
@@ -591,9 +596,13 @@ function Favourites() {
               <MobileNotificationModal />
             )}
             {activeModal === "tabletNotification" && (
-              <TabletNotificationModal />
+              <TabletNotificationModal
+                notificationPosition={notificationPosition}
+              />
             )}
-            {activeModal === "tabletProfile" && <TabletProfileModal />}
+            {activeModal === "tabletProfile" && (
+              <TabletProfileModal profilePosition={profilePosition} />
+            )}
           </AnimatePresence>
         </main>
       </div>

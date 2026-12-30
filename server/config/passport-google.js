@@ -20,35 +20,68 @@ passport.use(
           return done(new Error("Google account has no email"), null);
         }
 
-        // 1. Look up user by provider_id or email
-        const [rows] = await db.query(
-          "SELECT * FROM users WHERE provider_id = ? AND provider = 'google' OR email = ?",
-          [googleId, email],
+        // 1. Look up an existing Google account by Google ID.
+        const [googleUsers] = await db.query(
+          `SELECT id, email, first_name, other_names, provider, provider_id
+           FROM users
+           WHERE provider = 'google' AND provider_id = ?
+           LIMIT 1`,
+          [googleId],
         );
 
-        let user;
-        if (rows.length > 0) {
-          // Found existing user
-          user = rows[0];
-        } else {
-          // 2. Insert new user
-          const [result] = await db.query(
-            `INSERT INTO users (email, first_name, other_names, provider, provider_id, is_verified) 
-             VALUES (?, ?, ?, 'google', ?, true)`,
-            [email, firstName, otherNames, googleId],
-          );
-
-          user = {
-            id: result.insertId,
-            email,
-            first_name: firstName,
-            other_names: otherNames,
-            provider: "google",
-            is_verified: true,
-          };
+        if (googleUsers.length > 0) {
+          return done(null, googleUsers[0]);
         }
 
-        // 3. Return user
+        // 2. Check whether the email already belongs to another account.
+        const [emailUsers] = await db.query(
+          `SELECT id, email, first_name, other_names, provider, provider_id
+           FROM users
+           WHERE email = ?
+           LIMIT 1`,
+          [email],
+        );
+
+        if (emailUsers.length > 0) {
+          const existingUser = emailUsers[0];
+
+          // Do not silently link a local account to Google.
+          if (existingUser.provider !== "google") {
+            return done(null, false);
+          }
+
+          // A Google account with a different provider ID needs investigation.
+          if (existingUser.provider_id !== googleId) {
+            return done(null, false);
+          }
+
+          return done(null, existingUser);
+        }
+
+        // 3. Create a new Google account.
+        const [result] = await db.query(
+          `INSERT INTO users (
+            email,
+            first_name,
+            other_names,
+            provider,
+            provider_id,
+            is_verified
+          )
+          VALUES (?, ?, ?, 'google', ?, true)`,
+          [email, firstName, otherNames, googleId],
+        );
+
+        const user = {
+          id: result.insertId,
+          email,
+          first_name: firstName,
+          other_names: otherNames,
+          provider: "google",
+          provider_id: googleId,
+          is_verified: true,
+        };
+
         return done(null, user);
       } catch (err) {
         console.error("GoogleStrategy error:", err);

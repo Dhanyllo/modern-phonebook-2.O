@@ -130,7 +130,7 @@ export default function UpdateContactModal({ contactId, contactData }) {
 
     // Append occupations
     formData.occupations.forEach((occ) =>
-      data.append("occupations[]", occ.value)
+      data.append("occupations[]", occ.value),
     );
 
     mutation.mutate({ data });
@@ -280,7 +280,7 @@ export default function UpdateContactModal({ contactId, contactData }) {
                     onChange={handleChange}
                   />
                 </div>
-              )
+              ),
             )}
           </div>
 
@@ -334,7 +334,9 @@ export default function UpdateContactModal({ contactId, contactData }) {
               )}
             </div>
           )}
-          <div>❗Attached image size should not exceed 5MB</div>
+          <div className={styles.fileNotice}>
+            ❗Attached image size should not exceed 5MB
+          </div>
 
           <hr />
 
@@ -344,6 +346,6 @@ export default function UpdateContactModal({ contactId, contactData }) {
         </form>
       </motion.div>
     </motion.div>,
-    document.getElementById("modal-root")
+    document.getElementById("modal-root"),
   );
 }

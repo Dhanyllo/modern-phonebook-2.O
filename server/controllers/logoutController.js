@@ -1,13 +1,14 @@
 const jwt = require("jsonwebtoken");
-const bcrypt = require("bcrypt");
+const crypto = require("crypto");
 const db = require("../config/config.js");
 
 const logout = async (req, res) => {
   try {
-    const refreshToken = req.cookies.refresh_token;
+    const refreshToken = req.cookies?.refresh_token;
 
     if (refreshToken) {
       let decoded;
+
       try {
         decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
       } catch (err) {
@@ -20,14 +21,22 @@ const logout = async (req, res) => {
           [decoded.id],
         );
 
-        if (rows.length > 0 && rows[0].refresh_token) {
-          const match = await bcrypt.compare(
-            refreshToken,
-            rows[0].refresh_token,
-          );
+        const storedHash = rows[0]?.refresh_token;
 
-          if (match) {
-            // Invalidate refresh token
+        if (storedHash && /^[a-f0-9]{64}$/i.test(storedHash)) {
+          const incomingHash = crypto
+            .createHash("sha256")
+            .update(refreshToken)
+            .digest();
+
+          const storedHashBuffer = Buffer.from(storedHash, "hex");
+
+          const isMatch =
+            storedHashBuffer.length === incomingHash.length &&
+            crypto.timingSafeEqual(incomingHash, storedHashBuffer);
+
+          if (isMatch) {
+            // Invalidate the stored refresh token.
             await db.query(
               "UPDATE users SET refresh_token = NULL WHERE id = ?",
               [decoded.id],
@@ -37,26 +46,28 @@ const logout = async (req, res) => {
       }
     }
 
-    res.clearCookie("access_token", {
+    // Clear authentication cookies.
+    const cookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      // path: "/",
-    });
+      sameSite: "strict",
+      path: "/",
+    };
 
-    res.clearCookie("refresh_token", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      // path: "/",
-    });
+    res.clearCookie("access_token", cookieOptions);
+    res.clearCookie("refresh_token", cookieOptions);
 
-    res.json({ success: true, message: "Logged out" });
+    return res.json({
+      success: true,
+      message: "Logged out",
+    });
   } catch (err) {
     console.error("Logout error:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Server error during logout" });
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error during logout",
+    });
   }
 };
 

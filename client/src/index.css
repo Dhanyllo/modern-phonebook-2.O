@@ -37,6 +37,10 @@ body {
   background: transparent;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 html[data-darkmode="true"] {
   scrollbar-color: #475569 #1e293b;
 }

@@ -1,12 +1,55 @@
 const db = require("../config/config.js");
 
+const validatePagination = (query) => {
+  const page = query.page === undefined ? 1 : Number(query.page);
+
+  const limit = query.limit === undefined ? 15 : Number(query.limit);
+
+  if (!Number.isSafeInteger(page) || page < 1) {
+    return {
+      valid: false,
+      message: "Page must be a positive integer.",
+    };
+  }
+
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+    return {
+      valid: false,
+      message: "Limit must be an integer between 1 and 100.",
+    };
+  }
+
+  const offset = (page - 1) * limit;
+
+  if (!Number.isSafeInteger(offset)) {
+    return {
+      valid: false,
+      message: "Pagination offset is too large.",
+    };
+  }
+
+  return {
+    valid: true,
+    page,
+    limit,
+    offset,
+  };
+};
+
 const getAllContacts = async (req, res) => {
   try {
-    const userId = req.user.id; // Taken directly from JWT middleware
+    const userId = req.user?.id; // Taken directly from JWT middleware
 
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 15;
-    const offset = (page - 1) * limit;
+    const pagination = validatePagination(req.query);
+
+    if (!pagination.valid) {
+      return res.status(400).json({
+        success: false,
+        message: pagination.message,
+      });
+    }
+
+    const { page, limit, offset } = pagination;
 
     // Fetch paginated contacts for the logged-in user
     const [results] = await db.query(
@@ -39,9 +82,16 @@ const searchContacts = async (req, res) => {
   try {
     const userId = req.user.id; // logged-in user from JWT
 
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 15;
-    const offset = (page - 1) * limit;
+    const pagination = validatePagination(req.query);
+
+    if (!pagination.valid) {
+      return res.status(400).json({
+        success: false,
+        message: pagination.message,
+      });
+    }
+
+    const { page, limit, offset } = pagination;
 
     const searchTerm = decodeURIComponent(
       req.query.search ? req.query.search.toLowerCase() : "",
@@ -74,7 +124,7 @@ const searchContacts = async (req, res) => {
     ];
 
     const query = `
-      SELECT *
+      SELECT id, first_name, other_names, phone_number, image_url, favourite_status
       FROM contact_profiles
       WHERE user_id = ?
         AND (

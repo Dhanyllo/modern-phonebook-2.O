@@ -4,6 +4,10 @@ const db = require("../config/config.js");
 
 const googleAuth = async (req, res) => {
   try {
+    if (!req.user?.id || !req.user?.email) {
+      throw new Error("Google authentication did not provide a valid user.");
+    }
+
     const { accessToken, refreshToken } = generateTokens(req.user);
 
     // Save hashed refresh token in DB
@@ -12,10 +16,14 @@ const googleAuth = async (req, res) => {
       .update(refreshToken)
       .digest("hex");
 
-    await db.query(`UPDATE users SET refresh_token = ? WHERE email = ?`, [
-      hashedRefreshToken,
-      req.user.email,
-    ]);
+    const [result] = await db.query(
+      `UPDATE users SET refresh_token = ? WHERE id = ?`,
+      [hashedRefreshToken, req.user.id],
+    );
+
+    if (result.affectedRows !== 1) {
+      throw new Error("Unable to save Google refresh token.");
+    }
 
     // Send cookies
     res.cookie("access_token", accessToken, {
@@ -23,7 +31,7 @@ const googleAuth = async (req, res) => {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 15 * 60 * 1000,
-      // path: "/",
+      path: "/",
     });
 
     res.cookie("refresh_token", refreshToken, {

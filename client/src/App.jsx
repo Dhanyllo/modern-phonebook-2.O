@@ -8,6 +8,7 @@ import {
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./queryClient";
 import { DarkModeProvider } from "./context/DarkModeContext";
+import NotificationStreamProvider from "./context/NotificationStreamProvider";
 import { UIProvider } from "./context/UIContext";
 
 // Components & Pages
@@ -64,7 +65,9 @@ const router = createBrowserRouter(
         <>
           <NavigationProgress />
           <RevalidateOnPageShow />
-          <Outlet />
+          <NotificationStreamProvider>
+            <Outlet />
+          </NotificationStreamProvider>
         </>
       }
     >

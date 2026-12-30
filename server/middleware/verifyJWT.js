@@ -1,28 +1,20 @@
-const jwt = require("jsonwebtoken");
-require("dotenv").config();
+const { verifyAccessToken } = require("../services/authTokenService");
 
 const verifyJWT = (req, res, next) => {
-  const token = req.cookies?.access_token;
+  const accessToken = req.cookies?.access_token;
 
-  if (!token) {
-    return res
-      .status(401)
-      .json({ authenticated: false, message: "No token provided" });
+  const user = verifyAccessToken(accessToken);
+
+  if (!user) {
+    return res.status(401).json({
+      authenticated: false,
+      message: accessToken ? "Invalid or expired token" : "No token provided",
+    });
   }
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) {
-      return res
-        .status(403)
-        .json({ authenticated: false, message: "Invalid or expired token" });
-    }
+  req.user = user;
 
-    req.user = {
-      id: decoded.id,
-    };
-
-    next();
-  });
+  next();
 };
 
 module.exports = verifyJWT;

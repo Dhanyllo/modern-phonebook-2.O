@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import ReactDOM from "react-dom";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
@@ -12,23 +12,51 @@ import { fetchMyProfile } from "../../api/fetchMyProfile";
 import { useQuery } from "@tanstack/react-query";
 import styles from "./TabletProfileModal.module.css";
 
-function TabletProfileModal() {
+function TabletProfileModal({ profilePosition }) {
   const { darkMode, setDarkMode } = useDarkMode();
+  const [triangleLeft, setTriangleLeft] = useState(null);
+  const profilePanelRef = useRef(null);
   const location = useLocation();
   const { activeModal, setActiveModal } = useUI();
   const apiUrl = import.meta.env.VITE_API_URL;
 
+  const isOpen = activeModal === "tabletProfile";
+
   useEffect(() => {
-    if (activeModal === "tabletProfile") {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = previousOverflow;
     };
-  }, [activeModal]);
+  }, [isOpen]);
+
+  const updateTrianglePosition = () => {
+    const panel = profilePanelRef.current;
+
+    if (!panel) return;
+
+    const panelRect = panel.getBoundingClientRect();
+
+    const nextLeft = profilePosition.center - panelRect.left - 10;
+
+    setTriangleLeft(nextLeft);
+  };
+
+  useLayoutEffect(() => {
+    if (!isOpen || !profilePosition) return;
+
+    updateTrianglePosition();
+
+    window.addEventListener("resize", updateTrianglePosition);
+
+    return () => {
+      window.removeEventListener("resize", updateTrianglePosition);
+    };
+  }, [isOpen, profilePosition]);
 
   const modalVariants = {
     hidden: { opacity: 0, scale: 0.95, y: 20 },
@@ -81,8 +109,20 @@ function TabletProfileModal() {
       transition={{ duration: 0.25 }}
     >
       <motion.div
+        id="profile-panel"
+        ref={profilePanelRef}
         className={styles.profileContainer}
+        style={
+          triangleLeft !== null
+            ? { "--triangle-left": `${triangleLeft}px` }
+            : undefined
+        }
         onClick={(e) => e.stopPropagation()}
+        onAnimationComplete={(definition) => {
+          if (definition === "visible") {
+            updateTrianglePosition();
+          }
+        }}
         variants={modalVariants}
         initial="hidden"
         animate="visible"

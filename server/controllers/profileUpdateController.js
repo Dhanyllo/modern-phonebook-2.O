@@ -14,17 +14,28 @@ const profileUpdate = async (req, res) => {
       });
     }
 
-    // Accept the field names submitted by your React form.
-    let { firstName, otherNames, email, removePicture } = req.body;
+    // Validate request body.
+    let { firstName, otherNames, email, removePicture } = req.body || {};
 
-    const normalizeName = (name) => {
-      if (typeof name !== "string") return name;
+    if (typeof firstName !== "string" || typeof otherNames !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide valid name values.",
+      });
+    }
 
-      return name
+    if (email !== undefined && email !== null && typeof email !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    const normalizeName = (name) =>
+      name
         .trim()
         .toLowerCase()
         .replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
-    };
 
     firstName = normalizeName(firstName);
     otherNames = normalizeName(otherNames);
@@ -102,6 +113,7 @@ const profileUpdate = async (req, res) => {
     // --------------------------------------------------
 
     let emailVerificationPending = false;
+    let emailVerificationData = null;
 
     if (email && email !== currentUser.email) {
       // Prevent social-login users from changing their email.
@@ -115,16 +127,16 @@ const profileUpdate = async (req, res) => {
       // Check whether another account already uses this email.
       const [emailCheck] = await db.query(
         `SELECT id
-            FROM users
-            WHERE (
-              email = ?
-              OR (
-                pending_email = ?
-                AND pending_email_expires_at > NOW()
-              )
-            )
-            AND id <> ?
-            LIMIT 1`,
+         FROM users
+         WHERE (
+           email = ?
+           OR (
+             pending_email = ?
+             AND pending_email_expires_at > NOW()
+           )
+         )
+         AND id <> ?
+         LIMIT 1`,
         [email, email, userId],
       );
 
@@ -144,30 +156,28 @@ const profileUpdate = async (req, res) => {
         .update(otp)
         .digest("hex");
 
-      // Send the verification email before saving the pending email.
-      const mailResult = await transporter.sendMail({
-        from: {
-          name: "Modern Phonebook",
-          address: process.env.NODEMAILER_EMAIL_ADDRESS,
-        },
-        to: email,
-        subject: "Verify Your New Email",
-        text: `Your OTP to confirm your new email is: ${otp}`,
-      });
-
-      if (
-        !mailResult.accepted?.some(
-          (address) => address.toLowerCase() === email.toLowerCase(),
-        )
-      ) {
-        throw new Error("Unable to deliver email verification OTP.");
-      }
-
+      // Prepare pending email verification data.
       updates.pending_email = email;
       updates.pending_email_otp = hashedOtp;
       updates.pending_email_expires_at = new Date(Date.now() + 10 * 60 * 1000);
 
       emailVerificationPending = true;
+
+      emailVerificationData = {
+        email,
+        hashedOtp,
+        otp,
+      };
+    } else if (
+      email &&
+      email === currentUser.email &&
+      currentUser.pending_email
+    ) {
+      // Cancel an outstanding email-change request when
+      // the user submits their existing email address again.
+      updates.pending_email = null;
+      updates.pending_email_otp = null;
+      updates.pending_email_expires_at = null;
     }
 
     // --------------------------------------------------
@@ -176,6 +186,7 @@ const profileUpdate = async (req, res) => {
 
     if (req.file) {
       const imageUrl = await processAndSaveImage(req.file.buffer);
+
       updates.image_url = imageUrl;
     } else if (removePicture === "true") {
       updates.image_url = null;
@@ -190,10 +201,81 @@ const profileUpdate = async (req, res) => {
         success: true,
         message: "No changes applied.",
         user: currentUser,
+        emailVerificationPending: false,
+        verification: null,
       });
     }
 
-    await db.query("UPDATE users SET ? WHERE id = ?", [updates, userId]);
+    const [updateResult] = await db.query("UPDATE users SET ? WHERE id = ?", [
+      updates,
+      userId,
+    ]);
+
+    if (updateResult.affectedRows !== 1) {
+      return res.status(500).json({
+        success: false,
+        message: "Unable to update your profile. Please try again.",
+      });
+    }
+
+    // --------------------------------------------------
+    // Send email verification after saving pending data
+    // --------------------------------------------------
+
+    if (emailVerificationData) {
+      try {
+        const mailResult = await transporter.sendMail({
+          from: {
+            name: "Modern Phonebook",
+            address: process.env.NODEMAILER_EMAIL_ADDRESS,
+          },
+          to: emailVerificationData.email,
+          subject: "Verify Your New Email",
+          text: `Your OTP to confirm your new email is: ${emailVerificationData.otp}`,
+        });
+
+        const accepted = mailResult.accepted?.some(
+          (address) =>
+            address.toLowerCase() === emailVerificationData.email.toLowerCase(),
+        );
+
+        if (!accepted) {
+          throw new Error("Unable to deliver email verification OTP.");
+        }
+      } catch (emailError) {
+        console.error("Email verification delivery error:", emailError);
+
+        // Clear only the pending verification data created by
+        // this request. This avoids clearing a newer request.
+        try {
+          await db.query(
+            `UPDATE users
+             SET pending_email = NULL,
+                 pending_email_otp = NULL,
+                 pending_email_expires_at = NULL
+             WHERE id = ?
+               AND pending_email = ?
+               AND pending_email_otp = ?`,
+            [
+              userId,
+              emailVerificationData.email,
+              emailVerificationData.hashedOtp,
+            ],
+          );
+        } catch (cleanupError) {
+          console.error(
+            "Failed to clear pending email verification data:",
+            cleanupError,
+          );
+        }
+
+        return res.status(502).json({
+          success: false,
+          message:
+            "Your profile changes were saved, but we couldn't send the email verification code. Please try requesting the email change again.",
+        });
+      }
+    }
 
     // Fetch the updated profile.
     const [updatedRows] = await db.query(
@@ -209,6 +291,13 @@ const profileUpdate = async (req, res) => {
       WHERE id = ?`,
       [userId],
     );
+
+    if (updatedRows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Unable to retrieve your updated profile.",
+      });
+    }
 
     return res.status(200).json({
       success: true,

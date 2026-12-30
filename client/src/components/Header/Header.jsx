@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import HeaderNormal from "./HeaderNormal";
 import HeaderSearch from "./HeaderSearch";
@@ -9,6 +9,8 @@ import styles from "./Header.module.css";
 function Header() {
   const { isSearchMode, setIsSearchMode } = useUI();
   const { darkMode } = useDarkMode();
+  const [notificationPosition, setNotificationPosition] = useState(null);
+  const [profilePosition, setProfilePosition] = useState(null);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 789px)");
@@ -33,9 +35,21 @@ function Header() {
       <header
         className={darkMode ? styles.headerDarkmode : styles.headerLightmode}
       >
-        {isSearchMode ? <HeaderSearch /> : <HeaderNormal />}
+        {isSearchMode ? (
+          <HeaderSearch />
+        ) : (
+          <HeaderNormal
+            onNotificationPositionChange={setNotificationPosition}
+            onProfilePositionChange={setProfilePosition}
+          />
+        )}
       </header>
-      <Outlet />
+      <Outlet
+        context={{
+          notificationPosition,
+          profilePosition,
+        }}
+      />
     </>
   );
 }

@@ -10,6 +10,8 @@ export const logoutUser = async (apiUrl) => {
       },
     );
 
+    window.dispatchEvent(new Event("auth:logout"));
+
     return res.data;
   } catch (err) {
     // Request timed out

@@ -1,22 +1,29 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
+
+const handleGlobalError = (error) => {
+  console.error("Global API error:", error);
+
+  if (error?.status === 401 || error?.message === "Not authenticated") {
+    window.location.href = "/login";
+  }
+};
 
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: handleGlobalError,
+  }),
+
+  mutationCache: new MutationCache({
+    onError: handleGlobalError,
+  }),
+
   defaultOptions: {
     queries: {
       retry: false,
-      onError: (error) => {
-        console.log("GLOBAL HANDLER:", error);
-        if (error?.status === 401 || error?.message === "Not authenticated") {
-          window.location.href = "/login";
-        }
-      },
     },
+
     mutations: {
-      onError: (error) => {
-        if (error?.status === 401) {
-          window.location.href = "/login";
-        }
-      },
+      retry: false,
     },
   },
 });

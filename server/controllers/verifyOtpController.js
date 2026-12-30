@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const db = require("../config/config.js");
+const { createNotification } = require("../services/notificationService");
 
 const verifyOtp = async (req, res) => {
   try {
@@ -176,6 +177,21 @@ const verifyOtp = async (req, res) => {
         });
       }
 
+      try {
+        await createNotification({
+          userId,
+          type: "security",
+          title: "Email address verified",
+          message:
+            "Your email address has been successfully verified. Your Modern Phonebook account is now verified.",
+        });
+      } catch (notificationError) {
+        console.error(
+          "Failed to create email-verification notification:",
+          notificationError,
+        );
+      }
+
       // Clear the OTP session cookie.
       res.clearCookie("otp_session", {
         httpOnly: true,
@@ -316,7 +332,7 @@ const verifyPendingEmail = async (req, res) => {
 
     otp = otp.trim();
 
-    // Validate OTP format
+    // Validate OTP format.
     if (!/^\d{6}$/.test(otp)) {
       return res.status(400).json({
         success: false,
@@ -328,9 +344,9 @@ const verifyPendingEmail = async (req, res) => {
 
     await connection.beginTransaction();
 
-    // Fetch and lock the user's pending email record
+    // Fetch and lock the user's pending email record.
     const [rows] = await connection.query(
-      `SELECT 
+      `SELECT
           id,
           email,
           pending_email,
@@ -362,7 +378,7 @@ const verifyPendingEmail = async (req, res) => {
       });
     }
 
-    // Check whether an OTP exists
+    // Check whether an OTP exists.
     if (!user.pending_email_otp || !user.pending_email_expires_at) {
       await connection.rollback();
 
@@ -372,7 +388,7 @@ const verifyPendingEmail = async (req, res) => {
       });
     }
 
-    // Check OTP expiration
+    // Check OTP expiration.
     if (new Date(user.pending_email_expires_at).getTime() <= Date.now()) {
       await connection.rollback();
 
@@ -382,13 +398,13 @@ const verifyPendingEmail = async (req, res) => {
       });
     }
 
-    // Generate HMAC hash of the submitted OTP
+    // Generate HMAC hash of the submitted OTP.
     const hashedOtp = crypto
       .createHmac("sha256", process.env.OTP_SECRET)
       .update(otp)
       .digest("hex");
 
-    // Compare OTP hashes safely
+    // Compare OTP hashes safely.
     const storedOtpBuffer = Buffer.from(user.pending_email_otp, "hex");
     const submittedOtpBuffer = Buffer.from(hashedOtp, "hex");
 
@@ -407,10 +423,10 @@ const verifyPendingEmail = async (req, res) => {
 
     const [emailCheck] = await connection.query(
       `SELECT id
-          FROM users
-          WHERE email = ?
-          AND id != ?
-          LIMIT 1`,
+       FROM users
+       WHERE email = ?
+       AND id != ?
+       LIMIT 1`,
       [user.pending_email, userId],
     );
 
@@ -423,7 +439,7 @@ const verifyPendingEmail = async (req, res) => {
       });
     }
 
-    // Complete email update and clear pending verification fields
+    // Complete email update and clear pending verification fields.
     await connection.query(
       `UPDATE users
        SET email = ?,
@@ -434,7 +450,7 @@ const verifyPendingEmail = async (req, res) => {
       [user.pending_email, userId],
     );
 
-    // Fetch updated user details
+    // Fetch updated user details.
     const [updatedRows] = await connection.query(
       `SELECT
           id,
@@ -450,6 +466,21 @@ const verifyPendingEmail = async (req, res) => {
 
     await connection.commit();
 
+    // Create notification after the email update commits successfully.
+    try {
+      await createNotification({
+        userId,
+        type: "security",
+        title: "Email address updated",
+        message: `Your account email address was successfully changed to ${user.pending_email}. If you didn't make this change, please contact support.`,
+      });
+    } catch (notificationError) {
+      console.error(
+        "Failed to create email-change notification:",
+        notificationError,
+      );
+    }
+
     return res.json({
       success: true,
       message: "Email updated and verified successfully",
@@ -457,7 +488,11 @@ const verifyPendingEmail = async (req, res) => {
     });
   } catch (err) {
     if (connection) {
-      await connection.rollback();
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error("Email verification rollback error:", rollbackError);
+      }
     }
 
     console.error("Verify pending email error:", err);

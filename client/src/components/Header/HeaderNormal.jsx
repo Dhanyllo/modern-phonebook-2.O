@@ -2,7 +2,8 @@ import { useRef, useEffect, useState } from "react";
 import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { MdLightMode, MdNotificationsNone, MdAddCircle } from "react-icons/md";
 import { BsBrightnessHigh } from "react-icons/bs";
-import { IoNotifications } from "react-icons/io5";
+import NotificationContentContainer from "../NotificationContentContainer/NotificationContentContainer";
+import { useUnreadNotificationCount } from "../../hooks/notifications/useUnreadNotificationCount";
 import { IoIosSearch } from "react-icons/io";
 import { IoSearch } from "react-icons/io5";
 import { FaRegUserCircle } from "react-icons/fa";
@@ -10,14 +11,17 @@ import { TfiHelpAlt } from "react-icons/tfi";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { FiFlag, FiLogOut } from "react-icons/fi";
 import { GrUpdate, GrDocumentVerified } from "react-icons/gr";
-import { useDarkMode } from "../../hooks/useDarkmode";
-import { useBreakpoint } from "../../hooks/useBreakpoint";
+import { useDarkMode } from "../../hooks/useDarkmode.js";
+import { useBreakpoint } from "../../hooks/useBreakpoint.js";
 import { useUI } from "../../context/UIContext";
 import { fetchMyProfile } from "../../api/fetchMyProfile";
 import { useQuery } from "@tanstack/react-query";
 import styles from "./HeaderNormal.module.css";
 
-function HeaderNormal() {
+function HeaderNormal({
+  onNotificationPositionChange,
+  onProfilePositionChange,
+}) {
   const apiUrl = import.meta.env.VITE_API_URL;
   const { darkMode, setDarkMode } = useDarkMode();
   const location = useLocation();
@@ -28,6 +32,7 @@ function HeaderNormal() {
   const inputRef = useRef(null);
   const notificationButtonRef = useRef(null);
   const notificationPanelRef = useRef(null);
+  const { data: unreadCount = 0 } = useUnreadNotificationCount();
   const [triangleLeft, setTriangleLeft] = useState(164);
   const profileButtonRef = useRef(null);
   const profilePanelRef = useRef(null);
@@ -63,6 +68,7 @@ function HeaderNormal() {
 
   const handleProfileMouseEnter = () => {
     clearTimeout(profileTimer.current);
+    updateProfilePosition();
     setProfileToggle(true);
   };
 
@@ -70,8 +76,61 @@ function HeaderNormal() {
     profileTimer.current = setTimeout(() => setProfileToggle(false), 100);
   };
 
+  const updateNotificationPosition = () => {
+    const button = notificationButtonRef.current;
+
+    if (!button) return;
+
+    const rect = button.getBoundingClientRect();
+
+    onNotificationPositionChange({
+      left: rect.left,
+      width: rect.width,
+      center: rect.left + rect.width / 2,
+    });
+  };
+
+  const updateProfilePosition = () => {
+    const button = profileButtonRef.current;
+
+    if (!button) return;
+
+    const rect = button.getBoundingClientRect();
+
+    onProfilePositionChange({
+      left: rect.left,
+      width: rect.width,
+      center: rect.left + rect.width / 2,
+    });
+  };
+
+  useEffect(() => {
+    if (!isTablet || activeModal !== "tabletNotification") return;
+
+    updateNotificationPosition();
+
+    window.addEventListener("resize", updateNotificationPosition);
+
+    return () => {
+      window.removeEventListener("resize", updateNotificationPosition);
+    };
+  }, [isTablet, activeModal, onNotificationPositionChange]);
+
+  useEffect(() => {
+    if (!isTablet || activeModal !== "tabletProfile") return;
+
+    updateProfilePosition();
+
+    window.addEventListener("resize", updateProfilePosition);
+
+    return () => {
+      window.removeEventListener("resize", updateProfilePosition);
+    };
+  }, [isTablet, activeModal, onProfilePositionChange]);
+
   const handleNotificationMouseEnter = () => {
     clearTimeout(notificationTimer.current);
+    updateNotificationPosition();
     setNotificationToggle(true);
   };
 
@@ -293,7 +352,11 @@ function HeaderNormal() {
               }
               onClick={(e) => {
                 e.stopPropagation();
-                isTablet && setActiveModal("tabletProfile");
+
+                if (isTablet) {
+                  updateProfilePosition();
+                  setActiveModal("tabletProfile");
+                }
               }}
             />
           </div>
@@ -321,15 +384,42 @@ function HeaderNormal() {
             )}
           </div>
 
-          <div
+          <button
+            type="button"
             ref={notificationButtonRef}
             className={styles.notificationsIconContainer}
+            aria-label={
+              unreadCount > 0
+                ? `Notifications, ${unreadCount} unread`
+                : "Notifications"
+            }
+            aria-expanded={
+              isMobile
+                ? activeModal === "mobileNotification"
+                : isTablet
+                  ? activeModal === "tabletNotification"
+                  : notificationToggle
+            }
+            aria-controls={
+              isMobile
+                ? "mobile-notification-panel"
+                : isTablet
+                  ? "tablet-notification-panel"
+                  : "notification-panel"
+            }
             onMouseEnter={!isMobile ? handleNotificationMouseEnter : undefined}
             onMouseLeave={!isMobile ? handleNotificationMouseLeave : undefined}
             onClick={(e) => {
               e.stopPropagation();
-              isMobile && setActiveModal("mobileNotification");
-              isTablet && setActiveModal("tabletNotification");
+
+              if (isMobile) {
+                setActiveModal("mobileNotification");
+              } else if (isTablet) {
+                updateNotificationPosition();
+                setActiveModal("tabletNotification");
+              } else {
+                setNotificationToggle((prev) => !prev);
+              }
             }}
           >
             <MdNotificationsNone
@@ -339,8 +429,13 @@ function HeaderNormal() {
                   : styles.notificationsIconLightmode
               }
             />
-            <div className={styles.notificationsCount}>0</div>
-          </div>
+
+            {unreadCount > 0 && (
+              <span className={styles.notificationsCount}>
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
+          </button>
 
           <button
             onClick={(e) => {
@@ -360,6 +455,7 @@ function HeaderNormal() {
         </div>
 
         <div
+          id="notification-panel"
           ref={notificationPanelRef}
           style={{ "--triangle-left": `${triangleLeft}px` }}
           className={
@@ -370,13 +466,8 @@ function HeaderNormal() {
           onMouseEnter={handleNotificationMouseEnter}
           onMouseLeave={handleNotificationMouseLeave}
         >
-          <div className={styles.notificationField}>
-            <IoNotifications size={40} />
-            <div>NO NOTIFICATIONS YET</div>
-            <div>COMING SOON</div>
-          </div>
+          <NotificationContentContainer isOpen={notificationToggle} />
         </div>
-
         <div
           ref={profilePanelRef}
           style={{

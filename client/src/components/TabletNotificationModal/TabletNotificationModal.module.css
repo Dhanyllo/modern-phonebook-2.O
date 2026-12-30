@@ -23,7 +23,7 @@
   align-items: center;
   justify-content: center;
   position: fixed;
-  width: 260px;
+  width: 300px;
   height: 400px;
   background-color: rgb(248, 248, 248);
   border: 1px solid #e5e7eb;
@@ -47,7 +47,7 @@ html[data-darkmode="true"] .notificationContainer {
   content: "";
   position: absolute;
   top: -10px;
-  left: 164px;
+  left: var(--triangle-left, 164px);
   width: 0;
   height: 0;
   border-left: 10px solid transparent;
@@ -77,6 +77,5 @@ html[data-darkmode="true"] .notificationContainer::before {
 @media (min-width: 600px) and (max-width: 788px) {
   .notificationContainer::before {
     top: -10px;
-    left: 180px;
   }
 }

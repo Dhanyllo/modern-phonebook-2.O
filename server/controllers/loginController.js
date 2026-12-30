@@ -7,6 +7,18 @@ const login = async (req, res) => {
   try {
     let { email, password } = req.body;
 
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required.",
+      });
+    }
+
     email = email.trim().toLowerCase();
 
     // Validate email format
@@ -112,6 +124,7 @@ const login = async (req, res) => {
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       maxAge: 15 * 60 * 1000,
+      path: "/",
     });
 
     res.cookie("refresh_token", refreshToken, {
@@ -119,6 +132,7 @@ const login = async (req, res) => {
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: "/",
     });
 
     res.json({ success: true, message: "Login successful" });

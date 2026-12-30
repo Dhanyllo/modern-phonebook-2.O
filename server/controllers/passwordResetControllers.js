@@ -10,6 +10,7 @@ const {
   clearResetCookie,
 } = require("../utils/passwordResetUtils");
 const db = require("../config/config.js");
+const { createNotification } = require("../services/notificationService");
 
 const forgotPassword = async (req, res) => {
   try {
@@ -319,12 +320,28 @@ const completePasswordReset = async (req, res) => {
     // Consume the reset session so it cannot be reused.
     await connection.execute(
       `DELETE FROM password_reset_sessions
-       WHERE session_token_hash = ?`,
-      [sessionTokenHash],
+   WHERE user_id = ?`,
+      [userId],
     );
 
     await connection.commit();
     transactionStarted = false;
+
+    // Notify the user after the password reset succeeds.
+    try {
+      await createNotification({
+        userId,
+        type: "security",
+        title: "Password reset successful",
+        message:
+          "Your account password was successfully reset using the password recovery process. If you didn't make this change, please contact support.",
+      });
+    } catch (notificationError) {
+      console.error(
+        "Failed to create password-reset notification:",
+        notificationError,
+      );
+    }
 
     clearResetCookie(res);
 

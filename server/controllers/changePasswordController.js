@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const db = require("../config/config.js");
+const { createNotification } = require("../services/notificationService");
 
 const changePassword = async (req, res) => {
   try {
@@ -28,10 +29,10 @@ const changePassword = async (req, res) => {
     }
 
     // 3. Validate new password length.
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       return res.status(400).json({
         success: false,
-        message: "New password must be at least 6 characters long.",
+        message: "New password must be at least 8 characters long.",
       });
     }
 
@@ -88,7 +89,23 @@ const changePassword = async (req, res) => {
       [hashedNewPassword, userId],
     );
 
-    // 10. Clear refresh-token cookie.
+    // 10. Create account-security notification.
+    try {
+      await createNotification({
+        userId,
+        type: "security",
+        title: "Password changed",
+        message:
+          "Your account password was successfully changed. If you didn't make this change, please contact support.",
+      });
+    } catch (notificationError) {
+      console.error(
+        "Failed to create password-change notification:",
+        notificationError,
+      );
+    }
+
+    // 11. Clear refresh-token cookie.
     res.clearCookie("refresh_token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -96,7 +113,7 @@ const changePassword = async (req, res) => {
       path: "/",
     });
 
-    // 11. Return success.
+    // 12. Return success.
     return res.status(200).json({
       success: true,
       message: "Password updated successfully.",
