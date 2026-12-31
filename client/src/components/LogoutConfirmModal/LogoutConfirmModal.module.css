@@ -122,6 +122,25 @@ html[data-darkmode="true"] .logoutBtn:hover {
   width: 80%;
 }
 
+.errorMessage {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 15px;
+  border: 1px solid #f5b7b7;
+  border-radius: 6px;
+  background-color: #fdf0f0;
+  color: #c62828;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:global(html[data-darkmode="true"]) .errorMessage {
+  border-color: #743b3b;
+  background-color: #351e1e;
+  color: #ff9999;
+}
+
 /* ========================= */
 /* == RESPONSIVE STYLES ==== */
 /* ========================= */

@@ -82,24 +82,41 @@ export default function UpdateContactModal({ contactId, contactData }) {
   }, [contactData, apiUrl]);
 
   // Handle text input changes
-  const handleChange = (e) => {
-    const { name, value, files, type } = e.target;
+  function handleChange(e) {
+    if (mutation.isError) mutation.reset();
+
+    const { name, value, type, files } = e.target;
+
     if (type === "file") {
       const file = files?.[0] || null;
-      setFormData((prev) => ({ ...prev, contactImage: file }));
-      setPreviewUrl(file ? URL.createObjectURL(file) : null);
+
+      setPreviewUrl((previousUrl) => {
+        if (previousUrl) {
+          URL.revokeObjectURL(previousUrl);
+        }
+
+        return file ? URL.createObjectURL(file) : null;
+      });
+
+      setFormData((prev) => ({ ...prev, [name]: file }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
-  };
+  }
 
   // Phone input
-  const handlePhoneChange = (value) =>
+  const handlePhoneChange = (value) => {
+    if (mutation.isError) mutation.reset();
+
     setFormData((prev) => ({ ...prev, phone_number: value }));
+  };
 
   // Occupations select
-  const handleOccupationSelect = (selected) =>
+  const handleOccupationSelect = (selected) => {
+    if (mutation.isError) mutation.reset();
+
     setFormData((prev) => ({ ...prev, occupations: selected || [] }));
+  };
 
   // Mutation
   const mutation = useMutation({
@@ -120,15 +137,16 @@ export default function UpdateContactModal({ contactId, contactData }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (mutation.isPending) return;
+
     const data = new FormData();
 
-    // Append all text fields
     for (const [key, value] of Object.entries(formData)) {
       if (key === "occupations") continue;
       data.append(key, value);
     }
 
-    // Append occupations
     formData.occupations.forEach((occ) =>
       data.append("occupations[]", occ.value),
     );
@@ -340,8 +358,19 @@ export default function UpdateContactModal({ contactId, contactData }) {
 
           <hr />
 
-          <button type="submit" className={styles.formButton}>
-            Update Contact
+          {mutation.isError && (
+            <div className={styles.errorMessage} role="alert">
+              {mutation.error?.message ||
+                "Something went wrong while updating your contact. Please try again."}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className={styles.formButton}
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? "Updating..." : "Update Contact"}
           </button>
         </form>
       </motion.div>

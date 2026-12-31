@@ -1,0 +1,97 @@
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  width: max-content;
+  max-width: min(420px, calc(100vw - 32px));
+
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  animation: toastEnter 0.25s ease-out;
+}
+
+.error {
+  background-color: #fdf0f0;
+  border-color: #f5b7b7;
+  color: #c62828;
+}
+
+.success {
+  background-color: #edf7ed;
+  border-color: #b7dfb9;
+  color: #287d32;
+}
+
+.message {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.closeButton {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.closeButton:hover {
+  opacity: 0.7;
+}
+
+:global(html[data-darkmode="true"]) .error {
+  background-color: #2b1b20;
+  border-color: #713b48;
+  color: #f5a0ad;
+}
+
+:global(html[data-darkmode="true"]) .success {
+  background-color: #1e3523;
+  border-color: #3b7445;
+  color: #98dda3;
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 480px) {
+  .toast {
+    top: 16px;
+    left: 50%;
+    width: calc(100vw - 32px);
+    max-width: 420px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

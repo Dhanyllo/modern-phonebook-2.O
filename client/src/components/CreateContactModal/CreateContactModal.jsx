@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import ReactDOM from "react-dom";
 import { motion } from "framer-motion";
 import { RiCloseLine } from "react-icons/ri";
@@ -19,6 +20,8 @@ function CreateContactModal() {
   const { setActiveModal } = useUI();
   const { darkMode } = useDarkMode();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const apiUrl = import.meta.env.VITE_API_URL;
 
   /** -----------------------------
       FORM DATA STATE
@@ -47,18 +50,22 @@ function CreateContactModal() {
       GENERIC HANDLE CHANGE
   ------------------------------ **/
   function handleChange(e) {
+    if (mutation.isError) mutation.reset();
+
     const { name, value, type, files } = e.target;
 
     if (type === "file") {
       const file = files?.[0] || null;
-      setFormData((prev) => ({ ...prev, [name]: file }));
 
-      if (file) {
-        const objectUrl = URL.createObjectURL(file);
-        setPreviewUrl(objectUrl);
-      } else {
-        setPreviewUrl(null);
-      }
+      setPreviewUrl((previousUrl) => {
+        if (previousUrl) {
+          URL.revokeObjectURL(previousUrl);
+        }
+
+        return file ? URL.createObjectURL(file) : null;
+      });
+
+      setFormData((prev) => ({ ...prev, [name]: file }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
@@ -68,6 +75,8 @@ function CreateContactModal() {
       HANDLE PHONE NUMBER
   ------------------------------ **/
   function handlePhoneChange(value) {
+    if (mutation.isError) mutation.reset();
+
     setFormData((prev) => ({ ...prev, phone_number: value }));
   }
 
@@ -75,39 +84,53 @@ function CreateContactModal() {
       HANDLE SELECT (OCCUPATIONS)
   ------------------------------ **/
   function handleOccupationSelect(selected) {
+    if (mutation.isError) mutation.reset();
+
     setFormData((prev) => ({ ...prev, occupations: selected || [] }));
   }
+
+  //create contact mutation function
+  const mutation = useMutation({
+    mutationFn: (data) => createContact(apiUrl, data),
+
+    onSuccess: (result) => {
+      if (result.success) {
+        queryClient.invalidateQueries({ queryKey: ["contacts"] });
+        setActiveModal(null);
+        navigate("/");
+      }
+    },
+
+    onError: (error) => {
+      if (error.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      console.error("Create Contact Error:", error.message);
+    },
+  });
 
   /** -----------------------------
       SUBMIT HANDLER
   ------------------------------ **/
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
+
+    if (mutation.isPending) return;
 
     const data = new FormData();
 
-    // Append all text fields
     for (const key in formData) {
       if (key === "occupations") continue;
-      data.append(key, formData[key]);
+      data.append(key, formData[key] ?? "");
     }
 
-    // Append occupations
     formData.occupations.forEach((occ) =>
       data.append("occupations[]", occ.value),
     );
 
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL;
-      const result = await createContact(apiUrl, data);
-
-      if (result.success) {
-        setActiveModal(null);
-        navigate("/");
-      }
-    } catch (err) {
-      console.error("Create Contact Error:", err.message);
-    }
+    mutation.mutate(data);
   }
 
   /** -----------------------------
@@ -317,7 +340,20 @@ function CreateContactModal() {
           </div>
           <hr />
 
-          <button className={styles.formButton}>Create Contact</button>
+          {mutation.isError && (
+            <div className={styles.errorMessage} role="alert">
+              {mutation.error?.message ||
+                "Something went wrong while creating your contact. Please try again."}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className={styles.formButton}
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? "Creating..." : "Create Contact"}
+          </button>
         </form>
       </motion.div>
     </motion.div>,

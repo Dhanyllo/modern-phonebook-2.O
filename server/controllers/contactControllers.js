@@ -3,18 +3,28 @@ const processAndSaveImage = require("../utils/processImage.js");
 const path = require("path");
 const fs = require("fs");
 
+//Create contact
 const createContact = async (req, res) => {
-  const connection = await db.getConnection();
+  let connection;
+  let transactionStarted = false;
 
   try {
+    const userId = req.user?.id;
+
+    // Validate authenticated user
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized.",
+      });
+    }
+
     let {
       first_name,
       other_names,
       phone_number,
       email,
       home_address,
-      favourite_status,
-      occupations,
       twitter,
       instagram,
       facebook,
@@ -22,42 +32,173 @@ const createContact = async (req, res) => {
       linkedin,
     } = req.body;
 
-    const normalizeName = (name) => {
-      if (typeof name !== "string") return name;
+    // Validate required string fields
+    const requiredFields = {
+      first_name,
+      other_names,
+      phone_number,
+    };
 
-      return name
+    for (const [field, value] of Object.entries(requiredFields)) {
+      if (typeof value !== "string" || !value.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: `${field.replace("_", " ")} is required and must be valid text.`,
+        });
+      }
+    }
+
+    // Validate optional string fields
+    const optionalFields = {
+      email,
+      home_address,
+      twitter,
+      instagram,
+      facebook,
+      whatsapp,
+      linkedin,
+    };
+
+    for (const [field, value] of Object.entries(optionalFields)) {
+      if (value !== undefined && value !== null && typeof value !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: `${field.replace("_", " ")} must be valid text.`,
+        });
+      }
+    }
+
+    // Normalize and trim names
+    const normalizeName = (name) =>
+      name
         .trim()
         .toLowerCase()
         .replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
-    };
 
     first_name = normalizeName(first_name);
     other_names = normalizeName(other_names);
 
-    const media_handles = { twitter, instagram, facebook, whatsapp, linkedin };
-    const userId = req.user.id;
+    // Normalize optional fields
+    email = email?.trim() || null;
+    home_address = home_address?.trim() || null;
 
+    twitter = twitter?.trim() || null;
+    instagram = instagram?.trim() || null;
+    facebook = facebook?.trim() || null;
+    whatsapp = whatsapp?.trim() || null;
+    linkedin = linkedin?.trim() || null;
+
+    // Validate email
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    // Validate phone number (international E.164 format)
+    if (!/^\+[1-9]\d{7,14}$/.test(phone_number.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid international phone number.",
+      });
+    }
+
+    phone_number = phone_number.trim();
+
+    // Validate social media URLs
+    const socialHandles = {
+      twitter,
+      instagram,
+      facebook,
+      whatsapp,
+      linkedin,
+    };
+
+    for (const [platform, value] of Object.entries(socialHandles)) {
+      if (value) {
+        try {
+          const url = new URL(value);
+
+          if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Invalid protocol");
+          }
+        } catch {
+          return res.status(400).json({
+            success: false,
+            message: `Please provide a valid ${platform} URL.`,
+          });
+        }
+      }
+    }
+
+    // Validate occupations
+    let occupations = req.body.occupations ?? req.body["occupations[]"] ?? [];
+
+    if (!Array.isArray(occupations)) {
+      occupations = [occupations];
+    }
+
+    if (
+      !occupations.every(
+        (occupation) =>
+          typeof occupation === "string" && occupation.trim().length > 0,
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Occupations must contain valid text values.",
+      });
+    }
+
+    occupations = [
+      ...new Set(occupations.map((occupation) => occupation.trim())),
+    ];
+
+    // Validate uploaded image
+    if (req.file) {
+      const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
+
+      if (!allowedMimeTypes.includes(req.file.mimetype)) {
+        return res.status(400).json({
+          success: false,
+          message: "Only JPG, PNG, and WEBP images are allowed.",
+        });
+      }
+
+      if (req.file.size > 5 * 1024 * 1024) {
+        return res.status(400).json({
+          success: false,
+          message: "Image size must not exceed 5MB.",
+        });
+      }
+    }
+
+    // Process image after validation
     let image_url = null;
 
     if (req.file) {
       image_url = await processAndSaveImage(req.file.buffer);
     }
 
-    await connection.beginTransaction();
+    // Acquire database connection
+    connection = await db.getConnection();
 
-    // Insert Contact
+    await connection.beginTransaction();
+    transactionStarted = true;
+
+    // Insert contact
     const [contactResult] = await connection.query(
-      `INSERT INTO contact_profiles 
-        (first_name, other_names, phone_number, email, home_address, favourite_status, image_url, user_id) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO contact_profiles
+    (first_name, other_names, phone_number, email, home_address, image_url, user_id)
+   VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         first_name,
         other_names,
         phone_number,
         email,
         home_address,
-        favourite_status,
-        image_url, // already relative
+        image_url,
         userId,
       ],
     );
@@ -69,171 +210,381 @@ const createContact = async (req, res) => {
       `INSERT INTO media_handles (
         twitter, instagram, facebook, whatsapp, linkedin, contact_id, user_id
       ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        media_handles.twitter || null,
-        media_handles.instagram || null,
-        media_handles.facebook || null,
-        media_handles.whatsapp || null,
-        media_handles.linkedin || null,
-        contactId,
-        userId,
-      ],
+      [twitter, instagram, facebook, whatsapp, linkedin, contactId, userId],
     );
 
     // Insert occupations
-    if (occupations && occupations.length > 0) {
-      for (const occupation of occupations) {
-        await connection.query(
-          `INSERT INTO occupations (occupation, contact_id, user_id) VALUES (?, ?, ?)`,
-          [occupation, contactId, userId],
-        );
-      }
+    for (const occupation of occupations) {
+      await connection.query(
+        `INSERT INTO occupations
+          (occupation, contact_id, user_id)
+         VALUES (?, ?, ?)`,
+        [occupation, contactId, userId],
+      );
     }
 
+    // Commit transaction
     await connection.commit();
+    transactionStarted = false;
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
-      message: "Contact created successfully",
+      message: "Contact created successfully.",
       contactId,
     });
   } catch (err) {
-    await connection.rollback();
+    if (connection && transactionStarted) {
+      await connection.rollback();
+    }
+
     console.error("Create contact error:", err);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: "Server error during contact creation",
+      message: "Server error during contact creation.",
     });
   } finally {
-    connection.release();
+    connection?.release();
   }
 };
 
 // Update contact
 const updateContact = async (req, res) => {
-  const connection = await db.getConnection();
+  let connection;
+  let transactionStarted = false;
 
   try {
     const { id } = req.params;
-    let {
+    const userId = req.user?.id;
+
+    // -----------------------------------------
+    // AUTHENTICATION VALIDATION
+    // -----------------------------------------
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    // -----------------------------------------
+    // CONTACT ID VALIDATION
+    // -----------------------------------------
+
+    if (typeof id !== "string" || !/^[1-9]\d*$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid contact ID",
+      });
+    }
+
+    // -----------------------------------------
+    // REQUEST BODY
+    // -----------------------------------------
+
+    const {
       first_name,
       other_names,
       phone_number,
       email,
       home_address,
-      favourite_status,
       twitter,
       instagram,
       facebook,
       whatsapp,
       linkedin,
-      occupations,
     } = req.body;
 
-    const normalizeName = (name) => {
-      if (typeof name !== "string") return name;
+    // -----------------------------------------
+    // REQUIRED FIELD VALIDATION
+    // -----------------------------------------
 
-      return name
+    const requiredFields = {
+      first_name,
+      other_names,
+      phone_number,
+    };
+
+    for (const [field, value] of Object.entries(requiredFields)) {
+      if (typeof value !== "string" || !value.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: `${field.replace("_", " ")} is required`,
+        });
+      }
+    }
+
+    // -----------------------------------------
+    // NAME NORMALIZATION
+    // -----------------------------------------
+
+    const normalizeName = (name) =>
+      name
         .trim()
         .toLowerCase()
         .replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
+
+    const normalizedFirstName = normalizeName(first_name);
+    const normalizedOtherNames = normalizeName(other_names);
+
+    // -----------------------------------------
+    // OPTIONAL STRING FIELD VALIDATION
+    // -----------------------------------------
+
+    const optionalFields = {
+      email,
+      home_address,
+      twitter,
+      instagram,
+      facebook,
+      whatsapp,
+      linkedin,
     };
 
-    first_name = normalizeName(first_name);
-    other_names = normalizeName(other_names);
-
-    const userId = req.user.id;
-
-    let newImageUrl = null;
-
-    // If a new file was uploaded, process it
-    if (req.file) {
-      newImageUrl = await processAndSaveImage(req.file.buffer);
+    for (const [field, value] of Object.entries(optionalFields)) {
+      if (value !== undefined && value !== null && typeof value !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid ${field.replace("_", " ")} format`,
+        });
+      }
     }
 
-    await connection.beginTransaction();
+    // -----------------------------------------
+    // FIELD NORMALIZATION
+    // -----------------------------------------
 
-    // Check existing contact + image
+    const normalizedPhone = phone_number.trim();
+
+    const normalizedEmail = email?.trim() || null;
+    const normalizedAddress = home_address?.trim() || null;
+
+    const normalizedTwitter = twitter?.trim() || null;
+    const normalizedInstagram = instagram?.trim() || null;
+    const normalizedFacebook = facebook?.trim() || null;
+    const normalizedWhatsapp = whatsapp?.trim() || null;
+    const normalizedLinkedin = linkedin?.trim() || null;
+
+    // -----------------------------------------
+    // EMAIL VALIDATION
+    // -----------------------------------------
+
+    if (
+      normalizedEmail &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address",
+      });
+    }
+
+    // -----------------------------------------
+    // PHONE NUMBER VALIDATION
+    // -----------------------------------------
+
+    if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid phone number",
+      });
+    }
+
+    // -----------------------------------------
+    // SOCIAL MEDIA URL VALIDATION
+    // -----------------------------------------
+
+    const socialLinks = {
+      twitter: normalizedTwitter,
+      instagram: normalizedInstagram,
+      facebook: normalizedFacebook,
+      whatsapp: normalizedWhatsapp,
+      linkedin: normalizedLinkedin,
+    };
+
+    for (const [platform, value] of Object.entries(socialLinks)) {
+      if (value) {
+        try {
+          const url = new URL(value);
+
+          if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Invalid protocol");
+          }
+        } catch {
+          return res.status(400).json({
+            success: false,
+            message: `Please provide a valid ${platform} URL`,
+          });
+        }
+      }
+    }
+
+    // -----------------------------------------
+    // OCCUPATIONS VALIDATION
+    // -----------------------------------------
+
+    let occupations = req.body.occupations ?? req.body["occupations[]"] ?? [];
+
+    if (!Array.isArray(occupations)) {
+      occupations = [occupations];
+    }
+
+    if (
+      occupations.some(
+        (occupation) => typeof occupation !== "string" || !occupation.trim(),
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid occupation provided",
+      });
+    }
+
+    occupations = [
+      ...new Set(occupations.map((occupation) => occupation.trim())),
+    ];
+
+    // -----------------------------------------
+    // IMAGE VALIDATION
+    // -----------------------------------------
+
+    if (req.file) {
+      const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
+
+      if (!allowedMimeTypes.includes(req.file.mimetype)) {
+        return res.status(400).json({
+          success: false,
+          message: "Only JPEG, PNG and WebP images are allowed",
+        });
+      }
+
+      if (req.file.size > 5 * 1024 * 1024) {
+        return res.status(400).json({
+          success: false,
+          message: "Image size must not exceed 5MB",
+        });
+      }
+    }
+
+    // -----------------------------------------
+    // DATABASE TRANSACTION
+    // -----------------------------------------
+
+    connection = await db.getConnection();
+
+    await connection.beginTransaction();
+    transactionStarted = true;
+
+    // Check contact ownership and retrieve old image
     const [existing] = await connection.query(
-      `SELECT image_url FROM contact_profiles WHERE id = ? AND user_id = ?`,
+      `SELECT image_url
+       FROM contact_profiles
+       WHERE id = ? AND user_id = ?`,
       [id, userId],
     );
 
     if (existing.length === 0) {
       await connection.rollback();
-      return res.status(403).json({
+      transactionStarted = false;
+
+      return res.status(404).json({
         success: false,
-        message: "Unauthorized to update this contact",
+        message: "Contact not found",
       });
     }
 
     const oldImageUrl = existing[0].image_url;
 
-    // Determine final image
+    // Process a new image only after confirming ownership
+    let newImageUrl = null;
+
+    if (req.file) {
+      newImageUrl = await processAndSaveImage(req.file.buffer);
+    }
+
     const finalImageUrl = newImageUrl || oldImageUrl;
 
-    // Update contact profile
+    // -----------------------------------------
+    // UPDATE CONTACT PROFILE
+    // -----------------------------------------
+
     await connection.query(
-      `UPDATE contact_profiles 
-        SET first_name = ?, 
-            other_names = ?, 
-            phone_number = ?, 
-            email = ?, 
-            home_address = ?, 
-            favourite_status = ?, 
-            image_url = ?
-        WHERE id = ? AND user_id = ?`,
+      `UPDATE contact_profiles
+       SET first_name = ?,
+           other_names = ?,
+           phone_number = ?,
+           email = ?,
+           home_address = ?,
+           image_url = ?
+       WHERE id = ? AND user_id = ?`,
       [
-        first_name,
-        other_names,
-        phone_number,
-        email,
-        home_address,
-        favourite_status,
+        normalizedFirstName,
+        normalizedOtherNames,
+        normalizedPhone,
+        normalizedEmail,
+        normalizedAddress,
         finalImageUrl,
         id,
         userId,
       ],
     );
 
-    // Update media handles
+    // -----------------------------------------
+    // UPDATE MEDIA HANDLES
+    // -----------------------------------------
+
     await connection.query(
-      `UPDATE media_handles 
-        SET twitter = ?, instagram = ?, facebook = ?, whatsapp = ?, linkedin = ?
-        WHERE contact_id = ? AND user_id = ?`,
+      `UPDATE media_handles
+       SET twitter = ?,
+           instagram = ?,
+           facebook = ?,
+           whatsapp = ?,
+           linkedin = ?
+       WHERE contact_id = ? AND user_id = ?`,
       [
-        twitter || null,
-        instagram || null,
-        facebook || null,
-        whatsapp || null,
-        linkedin || null,
+        normalizedTwitter,
+        normalizedInstagram,
+        normalizedFacebook,
+        normalizedWhatsapp,
+        normalizedLinkedin,
         id,
         userId,
       ],
     );
 
-    // Refresh occupations
+    // -----------------------------------------
+    // REFRESH OCCUPATIONS
+    // -----------------------------------------
+
     await connection.query(
-      `DELETE FROM occupations WHERE contact_id = ? AND user_id = ?`,
+      `DELETE FROM occupations
+       WHERE contact_id = ? AND user_id = ?`,
       [id, userId],
     );
 
-    if (occupations && occupations.length > 0) {
+    if (occupations.length > 0) {
       for (const occupation of occupations) {
         await connection.query(
-          `INSERT INTO occupations (occupation, contact_id, user_id)
+          `INSERT INTO occupations
+           (occupation, contact_id, user_id)
            VALUES (?, ?, ?)`,
           [occupation, id, userId],
         );
       }
     }
 
+    // -----------------------------------------
+    // COMMIT TRANSACTION
+    // -----------------------------------------
+
     await connection.commit();
+    transactionStarted = false;
 
     // -----------------------------------------
-    //   DELETE OLD IMAGE (AFTER COMMIT)
+    // DELETE OLD IMAGE AFTER COMMIT
     // -----------------------------------------
+
     if (newImageUrl && oldImageUrl) {
       const oldImagePath = path.join(
         __dirname,
@@ -248,23 +599,28 @@ const updateContact = async (req, res) => {
       });
     }
 
-    res.json({
+    return res.status(200).json({
       success: true,
       message: "Contact updated successfully",
     });
   } catch (err) {
-    await connection.rollback();
+    if (connection && transactionStarted) {
+      await connection.rollback();
+      transactionStarted = false;
+    }
+
     console.error("Update contact error:", err);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Server error during contact update",
     });
   } finally {
-    connection.release();
+    connection?.release();
   }
 };
 
+//Delete Contact
 const deleteContact = async (req, res) => {
   const connection = await db.getConnection();
   try {
@@ -311,6 +667,7 @@ const deleteContact = async (req, res) => {
   }
 };
 
+//Delete multiple contacts at a go
 const deleteMultipleContacts = async (req, res) => {
   try {
     const { contactIds } = req.body;
@@ -366,6 +723,7 @@ const deleteMultipleContacts = async (req, res) => {
   }
 };
 
+//Select a specific contact detail
 const getContactById = async (req, res) => {
   const parsedId = parseInt(req.params.id);
   if (isNaN(parsedId)) {

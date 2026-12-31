@@ -3,6 +3,7 @@ import ReactDOM from "react-dom";
 import { motion } from "framer-motion";
 import DetailCard from "../DetailCard/DetailCard";
 import { useUI } from "../../context/UIContext";
+import { useToast } from "../../context/ToastContext";
 import { useDarkMode } from "../../hooks/useDarkmode";
 import { updateFavouriteStatus } from "../../api/updateFavouriteStatus";
 import { fetchContactById } from "../../api/fetchContactById";
@@ -13,7 +14,7 @@ function DetailCardModal({ contactId, onContactLoad }) {
   const apiUrl = import.meta.env.VITE_API_URL;
   const queryClient = useQueryClient();
   const { setActiveModal } = useUI();
-
+  const { showToast } = useToast();
   const onClose = () => setActiveModal(null);
   const onEdit = () => setActiveModal("update");
   const onDelete = () => setActiveModal("delete");
@@ -39,52 +40,79 @@ function DetailCardModal({ contactId, onContactLoad }) {
     mutationFn: ({ apiUrl, id, newStatus }) =>
       updateFavouriteStatus(apiUrl, id, newStatus),
 
-    // 1. Immediately update the UI
-    onMutate: async ({ apiUrl, id, newStatus }) => {
-      // Cancel outgoing refetches for the related queries
-      await queryClient.cancelQueries(["contacts"]);
-      await queryClient.cancelQueries(["search"]);
+    onMutate: async ({ id, newStatus }) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: ["contacts"] }),
+        queryClient.cancelQueries({ queryKey: ["search"] }),
+        queryClient.cancelQueries({
+          queryKey: ["contactDetail", contactId],
+        }),
+      ]);
 
-      // Snapshot previous data to roll back if needed
       const previousContacts = queryClient.getQueryData(["contacts"]);
       const previousSearch = queryClient.getQueryData(["search"]);
+      const previousDetail = queryClient.getQueryData([
+        "contactDetail",
+        contactId,
+      ]);
 
-      // Optimistically update contacts
-      queryClient.setQueryData(["contacts"], (old) =>
+      const updateFavourite = (old) =>
         old?.map((contact) =>
-          contact.id === id ? { ...contact, favourite: newStatus } : contact,
-        ),
+          contact.id === id
+            ? { ...contact, favourite_status: newStatus }
+            : contact,
+        );
+
+      queryClient.setQueryData(["contacts"], updateFavourite);
+      queryClient.setQueryData(["search"], updateFavourite);
+
+      queryClient.setQueryData(["contactDetail", contactId], (old) =>
+        old ? { ...old, favourite_status: newStatus } : old,
       );
 
-      // Optimistically update search results, if needed
-      queryClient.setQueryData(["search"], (old) =>
-        old?.map((contact) =>
-          contact.id === id ? { ...contact, favourite: newStatus } : contact,
-        ),
-      );
-
-      return { previousContacts, previousSearch };
+      return {
+        previousContacts,
+        previousSearch,
+        previousDetail,
+      };
     },
 
-    // 2. Roll back if request fails
-    onError: (error, _vars, context) => {
-      if (context?.previousContacts) {
+    onError: (error, _variables, context) => {
+      if (context?.previousContacts !== undefined) {
         queryClient.setQueryData(["contacts"], context.previousContacts);
       }
-      if (context?.previousSearch) {
+
+      if (context?.previousSearch !== undefined) {
         queryClient.setQueryData(["search"], context.previousSearch);
       }
-      if (error.status === 401) {
-        window.location.href = "/login";
+
+      if (context?.previousDetail !== undefined) {
+        queryClient.setQueryData(
+          ["contactDetail", contactId],
+          context.previousDetail,
+        );
       }
+
+      if (error?.status === 401) {
+        queryClient.clear();
+        window.location.href = "/login";
+        return;
+      }
+
+      showToast(
+        error?.message ||
+          "Unable to update favourite status. Please try again.",
+        "error",
+      );
     },
 
-    // 3. Re-sync in background
     onSettled: () => {
-      queryClient.invalidateQueries(["contacts"]);
-      queryClient.invalidateQueries(["search"]);
-      queryClient.invalidateQueries(["favStatus"]);
-      queryClient.invalidateQueries(["contactDetail", contactId]);
+      queryClient.invalidateQueries({ queryKey: ["contacts"] });
+      queryClient.invalidateQueries({ queryKey: ["search"] });
+      queryClient.invalidateQueries({ queryKey: ["favStatus"] });
+      queryClient.invalidateQueries({
+        queryKey: ["contactDetail", contactId],
+      });
     },
   });
 

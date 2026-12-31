@@ -10,6 +10,7 @@ import { queryClient } from "./queryClient";
 import { DarkModeProvider } from "./context/DarkModeContext";
 import NotificationStreamProvider from "./context/NotificationStreamProvider";
 import { UIProvider } from "./context/UIContext";
+import { ToastProvider } from "./context/ToastContext";
 
 // Components & Pages
 import Header from "./components/Header/Header";
@@ -183,7 +184,9 @@ export default function App() {
     <DarkModeProvider>
       <UIProvider>
         <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
+          <ToastProvider>
+            <RouterProvider router={router} />
+          </ToastProvider>
         </QueryClientProvider>
       </UIProvider>
     </DarkModeProvider>
