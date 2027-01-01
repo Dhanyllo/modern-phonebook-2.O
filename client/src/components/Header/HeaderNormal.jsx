@@ -287,11 +287,9 @@ function HeaderNormal({
             </button>
           </div>
           <div className={styles.icons}>
-            <img
-              className={styles.headerLogo}
-              src="/images/logo.png"
-              alt="Logo"
-            />
+            <div className={styles.logoBox}>
+              <span className={styles.logoText}>M</span>
+            </div>
             <div className={styles.logoTitle}>MPhone 2.O</div>
           </div>
         </div>

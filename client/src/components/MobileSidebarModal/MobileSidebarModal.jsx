@@ -1,5 +1,5 @@
 import { RiContactsBookFill } from "react-icons/ri";
-import { RxHamburgerMenu } from "react-icons/rx";
+import { RiCloseLine } from "react-icons/ri";
 import { FaHeart } from "react-icons/fa6";
 import ReactDOM from "react-dom";
 import { motion } from "framer-motion";
@@ -78,32 +78,30 @@ function MobileSidebarModal({ favStatus }) {
       >
         <div
           className={
-            darkMode
-              ? styles.leftSideHeaderDarkmode
-              : styles.leftSideHeaderLightmode
+            darkMode ? styles.leftSideDarkmode : styles.leftSideLightmode
           }
         >
+          <div className={styles.icons}>
+            <div className={styles.logoBox}>
+              <span className={styles.logoText}>M</span>
+            </div>
+            <div className={styles.logoTitle}>MPhone 2.O</div>
+          </div>
           <button
+            type="button"
             onClick={(e) => {
-              e.stopPropagation;
+              e.stopPropagation();
               closeModal();
             }}
             className={
               darkMode
-                ? styles.hamburgerMenuDarkmode
-                : styles.hamburgerMenuLightmode
+                ? styles.closeButtonDarkmode
+                : styles.closeButtonLightmode
             }
+            aria-label="Close modal"
           >
-            <RxHamburgerMenu size={20} />
+            <RiCloseLine size={20} />
           </button>
-          <div className={styles.icons}>
-            <img
-              className={styles.headerLogo}
-              src="/images/logo.png"
-              alt="Logo"
-            />
-            <div className={styles.logoTitle}>MPhone 2.O</div>
-          </div>
         </div>
 
         <NavLink
